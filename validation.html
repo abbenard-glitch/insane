@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>insane — you're in · v0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    /* ===========================================================
+       Validation page — landed here from the email confirmation link.
+       Tone: stoic excitement. Lowercase. No exclamations, no fireworks.
+       The brand confirms entry the way a chef nods at the pass:
+       you're in, the work continues.
+
+       URL contract: ?n=84&i=MA&email=…  (or fragment #n=84&i=MA)
+       All params are optional — page degrades gracefully without them.
+       =========================================================== */
+
+    body { background: var(--insane-paper); color: var(--insane-black); min-height: 100vh; }
+
+    /* ---------- Top nav, same vocabulary as the rest of the site ---------- */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 32px; border-bottom: 1px solid #00000018;
+      max-width: 1280px; margin: 0 auto; gap: 16px;
+    }
+    .nav__logo { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.03em; text-transform: lowercase; color: var(--insane-black); text-decoration: none; }
+    .nav__logo span { font-weight: 400; color: var(--insane-graphite); }
+    .nav__counter { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.06em; color: var(--insane-graphite); display: inline-flex; gap: 8px; align-items: center; }
+    .nav__counter .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--insane-pomelo); display: inline-block; animation: dotPulse 2.4s ease-in-out infinite; }
+    .nav__counter b { color: var(--insane-black); font-weight: 600; }
+    @keyframes dotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* ---------- Hero — the "you're in" moment ---------- */
+    .hero {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px;
+      padding: 80px 32px 64px;
+      align-items: center;
+    }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 56px 24px 40px; gap: 48px; }
+    }
+
+    .hero__copy { display: flex; flex-direction: column; gap: 24px; }
+    .hero__eyebrow {
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.2em;
+      text-transform: uppercase; font-weight: 500; color: var(--insane-pomelo);
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .hero__eyebrow .rule { width: 28px; height: 1px; background: var(--insane-pomelo); display: inline-block; }
+    .hero__title {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(56px, 9vw, 128px); line-height: 0.9;
+      letter-spacing: -0.045em; text-transform: lowercase;
+      margin: 0; max-width: 12ch;
+    }
+    .hero__title em {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      color: var(--insane-pomelo); letter-spacing: 0;
+    }
+    .hero__lede {
+      font-family: var(--font-sans); font-size: 18px; line-height: 1.5;
+      color: var(--insane-graphite); max-width: 50ch; margin: 0;
+    }
+    .hero__lede b { color: var(--insane-black); font-weight: 600; }
+    .hero__lede em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-black); letter-spacing: 0; }
+
+    /* ---------- The ticket — entry stamp ---------- */
+    .ticket {
+      background: var(--insane-paper); border: 1.5px solid var(--insane-black);
+      padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      max-width: 480px; position: relative;
+    }
+    .ticket__row {
+      padding: 8px 0;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .ticket__row + .ticket__row { padding-top: 16px; }
+    .ticket__row.tall {
+      grid-column: 1 / -1; padding: 16px 0 0;
+      border-top: 1px dashed #00000040; margin-top: 12px;
+    }
+    .ticket__lbl {
+      font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; font-weight: 500; color: var(--insane-graphite);
+    }
+    .ticket__val {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 28px; letter-spacing: -0.03em; line-height: 1;
+      color: var(--insane-black);
+    }
+    .ticket__val.pomelo { color: var(--insane-pomelo); }
+    .ticket__val.small { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; text-transform: lowercase; }
+    .ticket__val em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .ticket__stamp {
+      position: absolute; top: -14px; right: 24px;
+      background: var(--insane-pomelo); color: var(--insane-black);
+      border: 1.5px solid var(--insane-black);
+      font-family: var(--font-sans); font-size: 10px; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      padding: 5px 10px;
+    }
+
+    /* ---------- The illustration card — "your" illustration ---------- */
+    .ill {
+      position: relative; aspect-ratio: 4 / 5; max-height: 560px;
+      background: var(--insane-pomelo); border: 1.5px solid var(--insane-black);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      animation: illIn 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @keyframes illIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .ill img {
+      max-width: 78%; max-height: 78%; height: auto; width: auto;
+      mix-blend-mode: multiply;
+    }
+    .ill__corner {
+      position: absolute; top: 16px; left: 16px;
+      font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.2em;
+      text-transform: uppercase; font-weight: 500; color: var(--insane-black);
+    }
+    .ill__num {
+      position: absolute; bottom: 16px; right: 18px;
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 14px; letter-spacing: -0.01em; color: var(--insane-black);
+    }
+    .ill__num em { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .ill__caption {
+      position: absolute; left: 16px; bottom: 16px;
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      font-size: 18px; line-height: 1.1;
+      color: var(--insane-black); max-width: 60%;
+    }
+
+    /* ---------- Quiet excitement strip ---------- */
+    .strip {
+      background: var(--insane-black); color: var(--insane-paper);
+      padding: 56px 32px;
+    }
+    .strip__inner {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      border: 1.5px solid var(--insane-pomelo); border-right: 0; border-bottom: 0;
+    }
+    @media (max-width: 880px) { .strip__inner { grid-template-columns: 1fr; } }
+    .strip__cell {
+      padding: 32px 28px;
+      border-right: 1.5px solid var(--insane-pomelo);
+      border-bottom: 1.5px solid var(--insane-pomelo);
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 200px;
+    }
+    .strip__num {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 14px; letter-spacing: -0.01em; color: var(--insane-pomelo);
+      letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .strip__h {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 28px; line-height: 1; letter-spacing: -0.03em;
+      text-transform: lowercase; margin: 0; color: var(--insane-paper);
+    }
+    .strip__h em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .strip__p {
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.55;
+      color: #F4EFE7BB; margin: 0;
+    }
+    .strip__p b { color: var(--insane-paper); font-weight: 600; }
+
+    /* ---------- What's next — quiet, one-line links ---------- */
+    .next {
+      max-width: 1280px; margin: 0 auto; padding: 64px 32px 80px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 56px;
+      align-items: end;
+    }
+    @media (max-width: 880px) { .next { grid-template-columns: 1fr; padding: 48px 24px; } }
+    .next__h {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(40px, 5.5vw, 72px); line-height: 0.92;
+      letter-spacing: -0.04em; text-transform: lowercase;
+      margin: 0; max-width: 14ch;
+    }
+    .next__h em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .next__list {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 0;
+      border-top: 1px solid var(--insane-black);
+    }
+    .next__list li {
+      border-bottom: 1px solid var(--insane-black);
+    }
+    .next__list a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 4px; gap: 16px;
+      font-family: var(--font-display); font-weight: 600;
+      font-size: 22px; letter-spacing: -0.02em; text-transform: lowercase;
+      color: var(--insane-black); text-decoration: none;
+      transition: color 140ms ease, padding-left 140ms ease;
+    }
+    .next__list a small {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      letter-spacing: 0.06em; color: var(--insane-graphite);
+      text-transform: lowercase;
+    }
+    .next__list a:hover { color: var(--insane-pomelo); padding-left: 12px; }
+    .next__list a .arrow {
+      font-family: var(--font-sans); font-size: 16px; font-weight: 500;
+      transition: transform 140ms ease;
+    }
+    .next__list a:hover .arrow { transform: translateX(6px); color: var(--insane-pomelo); }
+
+    /* ---------- Footer ---------- */
+    .foot {
+      border-top: 1px solid #00000018;
+      padding: 28px 32px;
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      font-family: var(--font-sans); font-size: 12px;
+      color: var(--insane-graphite); letter-spacing: 0.04em;
+    }
+    .foot a { color: var(--insane-graphite); text-decoration: none; border-bottom: 1px solid transparent; }
+    .foot a:hover { color: var(--insane-pomelo); border-color: var(--insane-pomelo); }
+
+    /* ---------- Tiny print at the very bottom ---------- */
+    .micro { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.06em; color: var(--insane-graphite); }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav__logo" href="index.html">insane <span>(social sports club)</span></a>
+    <span class="nav__counter"><span class="dot"></span><b id="counter-count">—</b> on the founders' wall</span>
+  </header>
+
+  <!-- ===========================================================
+       Hero — the "you're in" moment.
+       Stoic, not loud. The chef nods. The pass is open.
+       =========================================================== -->
+  <section class="hero">
+    <div class="hero__copy">
+      <span class="hero__eyebrow"><span class="rule"></span>[ confirmed · welcome ]</span>
+      <h1 class="hero__title">you're <em>in.</em></h1>
+      <p class="hero__lede">
+        Email <b id="email-out">confirmed</b>. We'll write again
+        when founding membership opens — once, and only then. Until that day,
+        the kitchen keeps testing, the build-out keeps going, and your
+        standing is identical to every other confirmed waitlister.
+        <em>No queue. No urgency. No marketing emails.</em>
+      </p>
+
+      <div class="ticket" role="group" aria-label="Your waitlist entry">
+        <span class="ticket__stamp">stamped</span>
+        <div class="ticket__row">
+          <span class="ticket__lbl">[ entry no. ]</span>
+          <span class="ticket__val pomelo" id="entry-num">—</span>
+        </div>
+        <div class="ticket__row">
+          <span class="ticket__lbl">[ initials ]</span>
+          <span class="ticket__val" id="entry-ini">—</span>
+        </div>
+        <div class="ticket__row">
+          <span class="ticket__lbl">[ confirmed ]</span>
+          <span class="ticket__val small" id="entry-when">—</span>
+        </div>
+        <div class="ticket__row">
+          <span class="ticket__lbl">[ illustration ]</span>
+          <span class="ticket__val small">no. <em id="entry-illnum">—</em> / 07</span>
+        </div>
+        <div class="ticket__row tall">
+          <span class="ticket__lbl">[ a quiet promise ]</span>
+          <span class="ticket__val small" style="text-transform:none; line-height:1.4; max-width: 38ch;">we open the doors when the room is ready, not before.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The illustration card — picked deterministically from the entry number,
+         so each waitlister gets "their" illustration. -->
+    <figure class="ill" id="ill-card" aria-label="Your illustration">
+      <span class="ill__corner">[ no. <span id="ill-num-corner">—</span> / 07 ]</span>
+      <img id="ill-img" src="../assets/illustration-1.png" alt="brand illustration">
+      <figcaption class="ill__caption" id="ill-caption">a boundary becomes a creative challenge.</figcaption>
+      <span class="ill__num">insane <em>(yours)</em></span>
+    </figure>
+  </section>
+
+  <!-- ===========================================================
+       Stoic excitement strip.
+       Three plain facts, on black, no hype. The work is what's exciting.
+       =========================================================== -->
+  <section class="strip">
+    <div class="strip__inner">
+      <article class="strip__cell">
+        <span class="strip__num">[ 01 · the room ]</span>
+        <h3 class="strip__h">we're <em>building</em> something worth craving.</h3>
+        <p class="strip__p">First location, Madrid, late <b>q4 26</b>. Yoga, gym, contrast therapy, kitchen — under one roof, on one membership. Then the second city.</p>
+      </article>
+      <article class="strip__cell">
+        <span class="strip__num">[ 02 · the kitchen ]</span>
+        <h3 class="strip__h">zero waste, <em>full taste.</em></h3>
+        <p class="strip__p">A full restaurant inside the club, directed by <b>Abraham Bénard</b>. Kitchen previews start dropping every few months — your email gets them first.</p>
+      </article>
+      <article class="strip__cell">
+        <span class="strip__num">[ 03 · the deal ]</span>
+        <h3 class="strip__h">first <em>shot</em> at founding.</h3>
+        <p class="strip__p">When membership opens, every confirmed waitlister gets <b>first-mover access</b> — the founding rate, locked for life — at the same time, before public access. No queue advantage.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       What's next — quiet hairline list, no CTA buttons screaming.
+       =========================================================== -->
+  <section class="next">
+    <h2 class="next__h">in the <em>meantime.</em></h2>
+    <ul class="next__list">
+      <li><a href="manifesto.html"><span>read the manifesto<small style="display:block;margin-top:4px">why this club, why now</small></span><span class="arrow">→</span></a></li>
+      <li><a href="offer.html"><span>see the founding offer<small style="display:block;margin-top:4px">what €180 / month locks in for life</small></span><span class="arrow">→</span></a></li>
+      <li><a href="https://insaneproject.com"><span>check out our website<small style="display:block;margin-top:4px">insaneproject.com</small></span><span class="arrow">→</span></a></li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <span>insane (social sports club) · madrid · 2026</span>
+    <span class="micro">[ if this confirmation was a mistake, ignore it — nothing happens until you tell us ]</span>
+  </footer>
+
+  <script src="waitlist.js"></script>
+  <script>
+    /* ===========================================================
+       Validation logic.
+
+       1. Read entry params from query (?n=…&i=…&email=…) OR fragment
+          (#n=…&i=…) so the email link can use whichever is convenient.
+       2. If we have a real entry number, use it; otherwise, on first
+          load, push a fresh entry into the waitlist (idempotent — only
+          on first load of THIS page in localStorage). This way a user
+          who lands here from a confirmation link without params still
+          gets a coherent ticket.
+       3. Pick illustration 1–7 deterministically from entry n.
+       4. Stamp the entry as `validated: true` in the entries log.
+       =========================================================== */
+
+    (function () {
+      // Parse ?... and #... interchangeably.
+      function readParams() {
+        const out = {};
+        const fromQuery = new URLSearchParams(window.location.search);
+        const fromHash  = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        for (const [k, v] of fromQuery) out[k] = v;
+        for (const [k, v] of fromHash)  if (out[k] == null) out[k] = v;
+        return out;
+      }
+
+      const p = readParams();
+      const W = window.InsaneWaitlist;
+      let entry = null;
+
+      // 1) Try to find an existing entry matching ?n=
+      const requestedN = parseInt(p.n, 10);
+      if (Number.isFinite(requestedN) && requestedN > 0) {
+        entry = W.getEntries().find(e => e.n === requestedN) || null;
+      }
+
+      // 2) Otherwise, has THIS browser already validated? If so, reuse.
+      const STAMP_KEY = 'insane.validation.entry';
+      if (!entry) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STAMP_KEY) || 'null');
+          if (saved && saved.n) entry = W.getEntries().find(e => e.n === saved.n) || null;
+        } catch (_) {}
+      }
+
+      // 3) Last resort: push a brand-new entry. Use initials from params if any.
+      if (!entry) {
+        const ini = (p.i || p.initials || '').toString().slice(0, 2).toUpperCase();
+        entry = W.pushEntry(ini || undefined);
+        try { localStorage.setItem(STAMP_KEY, JSON.stringify({ n: entry.n })); } catch (_) {}
+      }
+
+      // Mark as validated (without losing prior entries).
+      try {
+        const KEY_ENTRIES = 'insane.waitlist.entries.v1';
+        const all = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+        const idx = all.findIndex(e => e.n === entry.n);
+        if (idx >= 0) {
+          all[idx].validated = true;
+          all[idx].validatedAt = Date.now();
+          localStorage.setItem(KEY_ENTRIES, JSON.stringify(all));
+        }
+      } catch (_) {}
+
+      // ---------- Paint the page ----------
+      const num = entry.n;
+      const ini = entry.i;
+      const when = entry.t;
+      const pad = (n, w) => String(n).padStart(w, '0');
+
+      // The 7 brand illustrations + a one-line italic caption each.
+      // Captions are quiet brand mantras — not labels for what the
+      // image depicts (we don't pretend to describe hand-drawn art).
+      const illustrations = [
+        { src: '../assets/illustration-1.png', cap: 'a boundary becomes a creative challenge.' },
+        { src: '../assets/illustration-2.png', cap: "let's get funky." },
+        { src: '../assets/illustration-3.png', cap: 'hot, then colder.' },
+        { src: '../assets/illustration-4.png', cap: 'conscious craziness.' },
+        { src: '../assets/illustration-5.png', cap: 'imposible resistirse.' },
+        { src: '../assets/illustration-6.png', cap: 'zero waste, full taste.' },
+        { src: '../assets/illustration-7.png', cap: 'dirty bites & loud taste.' }
+      ];
+      const illIdx = ((num - 1) % illustrations.length + illustrations.length) % illustrations.length;
+      const ill = illustrations[illIdx];
+
+      // Email
+      const email = (p.email || '').toString();
+      const emailEl = document.getElementById('email-out');
+      if (email) {
+        emailEl.textContent = email;
+        emailEl.setAttribute('title', email);
+      } else {
+        emailEl.textContent = 'confirmed';
+      }
+
+      // Ticket
+      document.getElementById('entry-num').textContent = '#' + pad(num, 3);
+      document.getElementById('entry-ini').textContent = ini;
+      const dt = new Date(when);
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][dt.getMonth()];
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mi = String(dt.getMinutes()).padStart(2, '0');
+      document.getElementById('entry-when').textContent = `${dd} ${mm} · ${hh}:${mi}`;
+      document.getElementById('entry-illnum').textContent = pad(illIdx + 1, 2);
+
+      // Illustration card
+      document.getElementById('ill-num-corner').textContent = pad(illIdx + 1, 2);
+      document.getElementById('ill-img').src = ill.src;
+      document.getElementById('ill-img').alt = `insane illustration no. ${illIdx + 1}`;
+      document.getElementById('ill-caption').textContent = ill.cap;
+
+      // Counter
+      function paintCounter() {
+        document.getElementById('counter-count').textContent = W.getCount().toLocaleString();
+      }
+      paintCounter();
+      window.addEventListener('insane:waitlist', paintCounter);
+      W.startDrift();
+    })();
+  </script>
+</body>
+</html>

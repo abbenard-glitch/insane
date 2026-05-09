@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>insane — founding membership · v0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    :root { --max: 1200px; }
+    body { background: var(--insane-paper); color: var(--insane-black); }
+
+    .btn { font-family: var(--font-sans); font-weight: 600; font-size: 15px; text-transform: lowercase; letter-spacing: -0.01em; padding: 16px 24px; border: 1.5px solid var(--insane-black); background: transparent; color: var(--insane-black); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; border-radius: 0; text-decoration: none; transition: background 140ms ease, color 140ms ease; }
+    .btn--primary { background: var(--insane-pomelo); color: var(--insane-black); }
+    .btn--primary:hover { background: var(--insane-black); color: var(--insane-pomelo); }
+    .btn--dark { background: var(--insane-black); color: var(--insane-pomelo); }
+    .btn--dark:hover { background: var(--insane-pomelo); color: var(--insane-black); }
+    .btn--lg { font-size: 17px; padding: 20px 30px; }
+    .btn:active { transform: scale(.97); transition: transform 80ms ease; }
+
+    .eyebrow { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--insane-black); }
+    .eyebrow--pomelo { color: var(--insane-pomelo); }
+
+    /* Nav */
+    .nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: var(--insane-paper); color: var(--insane-black); border-bottom: 1.5px solid var(--insane-black); }
+    .nav__logo { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.03em; text-transform: lowercase; color: var(--insane-black); text-decoration: none; }
+    .nav__logo span { font-weight: 400; }
+    .nav__counter { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+    .nav__counter .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--insane-pomelo); animation: pulse 2s ease-in-out infinite; }
+    .nav__counter b { color: var(--insane-pomelo); font-weight: 700; letter-spacing: 0; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+    .nav .btn { padding: 8px 14px; font-size: 13px; border-width: 1px; }
+
+    /* Hero — offer front and center */
+    .hero { background: var(--insane-paper); padding: 56px 32px 80px; }
+    .hero__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
+    .hero__copy { display: flex; flex-direction: column; gap: 24px; }
+    .hero__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 10vw, 144px); line-height: 0.9; letter-spacing: -0.04em; text-transform: lowercase; margin: 8px 0; }
+    .hero__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--insane-pomelo); }
+
+    /* ===========================================================
+       Hero typewriter — plays once, ever (localStorage flag).
+       During typing, each segment’s real text is replaced with the
+       progressively longer prefix; the parent’s min-height is
+       locked from the final layout so lines don’t reflow as
+       characters arrive. The italic em comes last in pomelo,
+       followed by a brief caret blink, then settles.
+       =========================================================== */
+    .hero__title.is-typing { min-height: var(--locked-h, auto); }
+    .hero__title .caret {
+      display: inline-block; width: 0.06em; height: 0.86em;
+      vertical-align: -0.04em; background: var(--insane-pomelo);
+      margin-left: 0.04em;
+      animation: caretBlink 540ms steps(1, end) infinite;
+    }
+    @keyframes caretBlink { 50% { opacity: 0; } }
+    .hero__lede { font-size: 19px; line-height: 1.5; max-width: 520px; color: var(--insane-graphite); margin: 0; }
+    .hero__cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .hero__cta .meta { font-family: var(--font-sans); font-size: 13px; color: var(--insane-graphite); }
+
+    /* The big offer card */
+    .offer-card { background: var(--insane-black); color: var(--insane-paper); padding: 36px; border: 1.5px solid var(--insane-black); position: relative; }
+    .offer-card__tag { position: absolute; top: -12px; left: 24px; font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; padding: 6px 12px; background: var(--insane-pomelo); color: var(--insane-black); font-weight: 700; border-radius: 999px; border: 1.5px solid var(--insane-black); }
+    .offer-card__price { font-family: var(--font-display); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 10px; margin: 24px 0 6px; }
+    .offer-card__amt { font-size: 84px; color: var(--insane-pomelo); }
+    .offer-card__unit { font-family: var(--font-sans); font-weight: 500; font-size: 14px; opacity: 0.8; text-transform: lowercase; letter-spacing: 0; }
+    .offer-card__strike { font-family: var(--font-sans); font-size: 14px; opacity: 0.6; text-decoration: line-through; }
+    .offer-card__locked { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-transform: lowercase; margin: 0 0 24px; color: var(--insane-paper); }
+    .offer-card__locked em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .offer-card ul { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #ffffff20; padding-top: 20px; }
+    .offer-card li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 14px; line-height: 1.45; align-items: baseline; }
+    .offer-card .check { color: var(--insane-pomelo); font-weight: 700; }
+
+    /* Sub-card: keep-me-posted, sits directly under the founding offer card.
+       Paper-on-dark, subordinate to the offer above it. */
+    .offer-stack { display: flex; flex-direction: column; gap: 14px; }
+    .offer-news { background: var(--insane-paper); color: var(--insane-black); padding: 22px 24px; border: 1.5px solid var(--insane-black); position: relative; }
+    .offer-news__tag { font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; color: var(--insane-graphite); display: block; margin-bottom: 6px; }
+    .offer-news__line { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-transform: lowercase; line-height: 1.1; margin: 0 0 14px; color: var(--insane-black); }
+    .offer-news__line em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .offer-news__form { display: flex; align-items: stretch; gap: 0; border: 1.5px solid var(--insane-black); background: var(--insane-white); }
+    .offer-news__form input { flex: 1; font-family: var(--font-sans); font-size: 14px; padding: 12px 14px; border: 0; background: transparent; color: var(--insane-black); outline: none; }
+    .offer-news__form input::placeholder { color: var(--insane-graphite); opacity: 0.55; }
+    .offer-news__form button { font-family: var(--font-sans); font-weight: 600; font-size: 13px; text-transform: lowercase; letter-spacing: -0.01em; padding: 12px 18px; background: var(--insane-black); color: var(--insane-pomelo); border: 0; cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+    .offer-news__form button:hover { background: var(--insane-pomelo); color: var(--insane-black); }
+    .offer-news__form .arrow { display: inline-block; margin-left: 4px; transition: transform 140ms ease; }
+    .offer-news__form button:hover .arrow { transform: translateX(3px); }
+    .offer-news__form.invalid { border-color: var(--insane-pomelo); }
+    .offer-news__meta { font-family: var(--font-sans); font-size: 11px; color: var(--insane-graphite); margin-top: 8px; letter-spacing: 0.04em; }
+    .offer-news.ok .offer-news__form { display: none; }
+    .offer-news.ok .offer-news__meta { display: none; }
+    .offer-news__ok { display: none; font-family: var(--font-sans); font-size: 14px; color: var(--insane-black); padding: 6px 0; }
+    .offer-news__ok em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .offer-news.ok .offer-news__ok { display: block; }
+
+    /* Founders' wall — a living tile grid, one tile per confirmed signup.
+       Replaces the previous progress-bar strip. The wall *is* the proof. */
+    .wall { background: var(--insane-paper); border-top: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); padding: 64px 32px 48px; position: relative; overflow: hidden; }
+    .wall__inner { max-width: var(--max); margin: 0 auto; }
+    .wall__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin-bottom: 28px; }
+    .wall__head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 6vw, 72px); line-height: 0.95; letter-spacing: -0.04em; text-transform: lowercase; margin: 8px 0 0; max-width: 720px; }
+    .wall__head h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .wall__counter { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .wall__counter .v { font-family: var(--font-display); font-weight: 800; font-size: 64px; letter-spacing: -0.03em; line-height: 1; color: var(--insane-black); }
+    .wall__counter .v em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .wall__counter .lbl { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--insane-graphite); font-weight: 500; }
+    .wall__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 0; border: 1.5px solid var(--insane-black); border-right: 0; border-bottom: 0; }
+    .wall__tile { aspect-ratio: 1 / 1; padding: 10px 12px; border-right: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); display: flex; flex-direction: column; justify-content: space-between; background: var(--insane-paper); position: relative; transition: background 200ms ease; }
+    .wall__tile:hover { background: var(--insane-white); }
+    .wall__tile .meta { font-family: var(--font-sans); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--insane-graphite); font-weight: 500; line-height: 1.2; }
+    .wall__tile .ini { font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.04em; line-height: 1; color: var(--insane-black); text-transform: uppercase; align-self: flex-end; }
+    .wall__tile .clock { font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.04em; color: var(--insane-graphite); }
+    .wall__tile.is-new { animation: tileFlip 540ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .wall__tile.is-fresh { background: var(--insane-pomelo); }
+    .wall__tile.is-fresh:hover { background: var(--insane-pomelo); }
+    .wall__tile.is-fresh .ini, .wall__tile.is-fresh .meta, .wall__tile.is-fresh .clock { color: var(--insane-black); }
+    @keyframes tileFlip { from { opacity: 0; transform: rotateX(-90deg); transform-origin: top; } to { opacity: 1; transform: rotateX(0); } }
+    .wall__more { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.04em; color: var(--insane-graphite); margin-top: 18px; text-align: center; }
+    .wall__more b { color: var(--insane-black); font-weight: 600; }
+
+    /* Block of benefits, repeated as proof */
+    .benefits { padding: 96px 32px; max-width: var(--max); margin: 0 auto; }
+    .benefits__head { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin-bottom: 56px; }
+    .h-display { font-family: var(--font-display); font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .h-display em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+    .lede { font-size: 18px; line-height: 1.5; color: var(--insane-graphite); max-width: 600px; margin: 0; }
+    .benefits__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border: 1.5px solid var(--insane-black); }
+    .benefit { padding: 32px; border-right: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); display: flex; flex-direction: column; gap: 12px; min-height: 220px; background: var(--insane-white); }
+    .benefit:nth-child(2n) { border-right: 0; }
+    .benefit:nth-last-child(-n+2) { border-bottom: 0; }
+    .benefit__num { font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--insane-pomelo); letter-spacing: -0.02em; }
+    .benefit h3 { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; line-height: 1.05; }
+    .benefit p { font-size: 15px; line-height: 1.5; color: var(--insane-graphite); margin: 0; }
+
+    /* What you get — the club itself */
+    .club { background: var(--insane-black); color: var(--insane-paper); padding: 96px 32px; }
+    .club__inner { max-width: var(--max); margin: 0 auto; }
+    .club__head { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin-bottom: 48px; }
+    .club__head h2 { color: var(--insane-paper); }
+    .club__head h2 em { color: var(--insane-pomelo); }
+    .club__head p { font-size: 18px; line-height: 1.5; opacity: 0.85; max-width: 560px; }
+    .club__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1.5px solid var(--insane-paper); }
+    .room { padding: 28px; min-height: 200px; display: flex; flex-direction: column; gap: 10px; border-right: 1.5px solid var(--insane-paper); position: relative; overflow: hidden; }
+    .room:last-child { border-right: 0; }
+    .room h3 { font-family: var(--font-display); font-weight: 800; font-size: 32px; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .room p { font-size: 14px; line-height: 1.45; opacity: 0.85; margin: 0; max-width: 220px; }
+    .room__illo { position: absolute; right: -10px; bottom: -10px; width: 100px; filter: invert(1); opacity: 0.55; }
+
+    /* Contrast therapy deep-dive */
+    .therapy { background: var(--insane-black); color: var(--insane-paper); padding: 96px 32px; }
+    .therapy__inner { max-width: var(--max); margin: 0 auto; }
+    .therapy__head { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: end; margin-bottom: 56px; }
+    .therapy__head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 0.95; letter-spacing: -0.04em; text-transform: lowercase; margin: 12px 0 0; }
+    .therapy__head h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .therapy__head p { font-size: 17px; line-height: 1.5; opacity: 0.85; margin: 0; }
+    .therapy__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid #ffffff20; }
+    .therapy__cell { padding: 32px 28px; border-right: 1px solid #ffffff20; display: flex; flex-direction: column; gap: 12px; }
+    .therapy__cell:last-child { border-right: 0; }
+    .therapy__cell h3 { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .therapy__cell p { font-size: 14px; line-height: 1.55; opacity: 0.8; margin: 0; }
+    .therapy__cell .num { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--insane-pomelo); font-weight: 500; }
+    .therapy__benefits { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 32px; border-top: 1px solid #ffffff20; margin-top: 32px; }
+    .therapy__benefits span { font-family: var(--font-sans); font-size: 13px; opacity: 0.85; letter-spacing: -0.005em; }
+    .therapy__benefits span::before { content: "— "; color: var(--insane-pomelo); }
+
+    /* Cafe — equal billing per brief */
+    .cafe-strip { background: var(--insane-paper); padding: 80px 32px; border-top: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); }
+    .cafe-strip__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; }
+    .cafe-strip h2 { color: var(--insane-black); }
+    .cafe-strip h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .cafe-strip p { font-size: 17px; line-height: 1.5; color: var(--insane-black); margin: 0; max-width: 540px; }
+    .cafe-strip__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding-top: 20px; border-top: 1.5px solid var(--insane-black); }
+    .cafe-strip__list h4 { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 4px; font-weight: 500; }
+    .cafe-strip__list p { font-size: 14px; line-height: 1.45; }
+
+    /* FAQ */
+    .faq { padding: 96px 32px; max-width: 880px; margin: 0 auto; }
+    .faq__head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .faq details { border-top: 1px solid #00000018; padding: 20px 0; }
+    .faq details:last-child { border-bottom: 1px solid #00000018; }
+    .faq summary { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; text-transform: lowercase; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; font-weight: 400; font-size: 28px; color: var(--insane-pomelo); transition: transform 200ms ease; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq p { font-size: 15px; line-height: 1.55; color: var(--insane-graphite); margin: 14px 0 0; max-width: 720px; }
+
+    /* Final CTA */
+    .final { padding: 120px 32px; text-align: center; background: var(--insane-paper); border-top: 1.5px solid var(--insane-black); }
+    .final h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 9vw, 128px); line-height: 0.92; letter-spacing: -0.04em; text-transform: lowercase; margin: 0 auto 20px; max-width: 1100px; }
+    .final h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .final p { max-width: 560px; margin: 0 auto 32px; font-size: 17px; line-height: 1.5; color: var(--insane-graphite); }
+
+    /* Manifesto teaser — bridge to the long-read */
+    .manifesto-teaser { background: var(--insane-black); color: var(--insane-paper); padding: 96px 32px; position: relative; overflow: hidden; }
+    .manifesto-teaser__inner { max-width: var(--max); margin: 0 auto; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; position: relative; z-index: 1; }
+    .manifesto-teaser__illo { position: absolute; right: -40px; bottom: -40px; width: 320px; height: auto; filter: invert(1); opacity: 0.18; pointer-events: none; transform: rotate(-8deg); z-index: 0; }
+    @media (max-width: 760px) { .manifesto-teaser__illo { width: 220px; opacity: 0.12; right: -30px; bottom: -30px; } }
+    .manifesto-teaser .eyebrow { color: var(--insane-pomelo); }
+    .manifesto-teaser__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 8px 0 12px; max-width: 18ch; }
+    .manifesto-teaser__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .manifesto-teaser__lede { font-family: var(--font-sans); font-size: 18px; line-height: 1.55; opacity: 0.82; max-width: 60ch; margin: 0; }
+    .manifesto-teaser__lede em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .manifesto-teaser__link { font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--insane-pomelo); text-decoration: none; border-bottom: 1px solid var(--insane-pomelo); padding-bottom: 4px; margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; }
+    .manifesto-teaser__link .arrow { display: inline-block; transition: transform 200ms ease; }
+    .manifesto-teaser__link:hover .arrow { transform: translateX(4px); }
+
+    /* Investor strip removed per feedback */
+    
+    /* (Footer newsletter strip removed — redundant with the offer-news card under the offer.) */
+    .newsletter { display: none; }
+    .newsletter__form { display: flex; align-items: center; gap: 10px; }
+    .newsletter__form input { font-family: var(--font-sans); font-size: 13px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--insane-black); background: transparent; color: var(--insane-black); outline: none; min-width: 200px; }
+    .newsletter__form input::placeholder { color: var(--insane-graphite); opacity: 0.6; }
+    .newsletter__form input:focus { border-bottom-color: var(--insane-pomelo); }
+    .newsletter__form.invalid input { border-bottom-color: var(--insane-pomelo); color: var(--insane-pomelo); }
+    .newsletter__link { font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--insane-black); text-decoration: none; border: 0; background: transparent; cursor: pointer; padding: 0 0 2px; border-bottom: 1px solid var(--insane-black); transition: color 140ms ease, border-color 140ms ease; letter-spacing: -0.005em; }
+    .newsletter__link:hover { color: var(--insane-pomelo); border-color: var(--insane-pomelo); }
+    .newsletter__link .arrow { display: inline-block; transition: transform 140ms ease; }
+    .newsletter__link:hover .arrow { transform: translateX(3px); }
+    .newsletter.ok .newsletter__form { display: none; }
+    .newsletter__ok { display: none; font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--insane-black); }
+    .newsletter__ok em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0; }
+    .newsletter.ok .newsletter__ok { display: inline; }
+
+    /* Footer */
+    .footer { background: var(--insane-black); color: var(--insane-paper); padding: 48px 32px; }
+    .footer__inner { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+    .footer__inner a { color: inherit; text-decoration: none; }
+    .footer__inner a:hover { color: var(--insane-pomelo); }
+
+    @media (max-width: 880px) {
+      .hero__inner, .benefits__grid, .club__grid, .cafe-strip__inner, .cafe-strip__list, .therapy__head, .therapy__grid { grid-template-columns: 1fr; }
+      .benefit, .room, .therapy__cell { border-right: 0 !important; }
+    }
+  </style>
+</head>
+<body data-screen-label="offer-led">
+
+  <header class="nav">
+    <a class="nav__logo" href="index.html">insane <span>(social sports club)</span></a>
+    <span class="nav__counter"><span class="dot"></span><b id="counter-count">—</b> on the founders' wall</span>
+    <a class="btn" href="signup.html">join the waitlist →</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <span class="eyebrow eyebrow--pomelo">[ waitlist · first-mover access · madrid ]</span>
+        <h1 class="hero__title" id="hero-typed" data-typed-key="insane.hero.typed.v1"><span data-pre>get the<br/></span><em data-em>first</em><span data-post> shot at<br/>founding.</span></h1>
+        <p class="hero__lede">A members club for movement, recovery and food, opening end of 2026 in Madrid. Join the waitlist now: the moment founding membership opens, every confirmed waitlister — in or out of order — gets first-mover access to claim a founding spot at the locked-in rate, before the public.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" href="signup.html">join the waitlist →</a>
+          <span class="meta">2 minutes · no payment yet</span>
+        </div>
+      </div>
+      <div class="offer-stack">
+        <aside class="offer-card">
+          <span class="offer-card__tag" id="oc-tag">founding · first-mover access</span>
+          <div class="offer-card__price">
+            <span class="offer-card__amt" id="oc-amt">€180</span>
+            <span class="offer-card__unit">/ month</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:18px;" id="oc-strike-row">
+            <span class="offer-card__strike" id="oc-strike">€245 / month at public launch</span>
+            <span id="oc-savings" style="font-family:var(--font-sans);font-size:11px;color:var(--insane-pomelo);font-weight:600;letter-spacing:0.12em;text-transform:uppercase;">save €840 / yr</span>
+          </div>
+          <p class="offer-card__locked">locked-in <em>forever.</em> no annual increases, ever.</p>
+          <ul id="oc-bullets">
+            <li><span class="check">✓</span> Unlimited yoga, gym, contrast therapy</li>
+            <li><span class="check">✓</span> Cafe priority booking after 18:00</li>
+            <li><span class="check">✓</span> 2 guest passes / month, for life</li>
+            <li><span class="check">✓</span> 48h early access to all bookings</li>
+            <li><span class="check">✓</span> Name engraved on the founders' wall</li>
+            <li><span class="check">✓</span> First-look invites to early events</li>
+          </ul>
+        </aside>
+
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall" aria-label="Founders' wall">
+    <div class="wall__inner">
+      <div class="wall__head">
+        <div>
+          <span class="eyebrow eyebrow--pomelo">[ founders' wall · live ]</span>
+          <h2>the room is <em>filling</em>.</h2>
+        </div>
+        <div class="wall__counter">
+          <span class="v" id="wall-count">—</span>
+          <span class="lbl">on the wall · madrid · q4 26</span>
+        </div>
+      </div>
+      <div class="wall__grid" id="wall-grid" aria-live="polite"></div>
+      <p class="wall__more"><b id="wall-hidden">—</b> earlier signups not shown · confirmed waitlisters all share the same standing</p>
+    </div>
+  </section>
+
+  <section class="benefits">
+    <div class="benefits__head">
+      <span class="eyebrow eyebrow--pomelo">[ how the waitlist works ]</span>
+      <h2 class="h-display">join the list,<br/>get the <em>48-hour</em> head start.</h2>
+      <p class="lede">There's no cap on waitlist signups. The cap is on founding units — and confirmed waitlisters always see them first. Here's the sequence.</p>
+    </div>
+    <div class="benefits__grid">
+      <article class="benefit" style="background:var(--insane-paper); border-left: 4px solid var(--insane-pomelo);">
+        <span class="benefit__num">01</span>
+        <h3>join the waitlist, today.</h3>
+        <p>Two minutes. We send a confirmation email immediately — one click locks you onto the list. Anyone can join; there's no limit and no payment yet. Confirmation is what unlocks first-mover access later.</p>
+      </article>
+      <article class="benefit">
+        <span class="benefit__num">02</span>
+        <h3>first-mover access for everyone confirmed.</h3>
+        <p>The moment founding membership opens, every confirmed waitlister gets the offer in their inbox at the same time. There's no signup-order queue and no positional advantage — confirming your email is the only thing that puts you ahead of the public.</p>
+      </article>
+      <article class="benefit">
+        <span class="benefit__num">03</span>
+        <h3>founding rate, locked forever.</h3>
+        <p>If you claim during the 48-hour window, your rate is €175 / month — locked for as long as your membership is continuous. We will never raise the founding rate, even when public pricing moves with inflation or demand.</p>
+      </article>
+      <article class="benefit" style="background:var(--insane-paper);">
+        <span class="benefit__num">04</span>
+        <h3>founder perks, for life.</h3>
+        <p>Two guest passes per month, 48-hour priority on every booking, name engraved on the founders' wall, first-look invites to events. As long as you're a member.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="club">
+    <div class="club__inner">
+      <div class="club__head">
+        <span class="eyebrow eyebrow--pomelo">[ what you're joining ]</span>
+        <h2 class="h-display">a club, <em>not a gym.</em></h2>
+        <p style="color: rgb(255, 255, 255)">One building. One membership. Movement, recovery, and a cafe built around real food and natural wine. Designed to be the place you visit five times a week without thinking.</p>
+      </div>
+      <div class="club__grid">
+        <article class="room">
+          <span class="eyebrow eyebrow--pomelo">[ 01 ]</span>
+          <h3>yoga</h3>
+          <p style="color: rgb(255, 255, 255)">Daily mat practice. Capped at 30.</p>
+        </article>
+        <article class="room">
+          <span class="eyebrow eyebrow--pomelo">[ 02 ]</span>
+          <h3>gym</h3>
+          <p style="color: rgb(255, 255, 255)">Coached strength floor. No mirrors.</p>
+        </article>
+        <article class="room">
+          <span class="eyebrow eyebrow--pomelo">[ 03 ]</span>
+          <h3>contrast</h3>
+          <p style="color: rgb(255, 255, 255)">90°c sauna · 4°c plunge · daily.</p>
+        </article>
+        <article class="room">
+          <span class="eyebrow eyebrow--pomelo">[ 04 ]</span>
+          <h3>cafe</h3>
+          <p style="color: rgb(255, 255, 255)">Nutrition + natural wine. Open 07:00 — 23:30.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="therapy" data-screen-label="contrast therapy">
+    <div class="therapy__inner">
+      <div class="therapy__head">
+        <span class="eyebrow eyebrow--pomelo">[ contrast therapy ]</span>
+        <h2>hot, cold,<br/><em>quiet.</em></h2>
+      </div>
+      <p style="max-width: 680px; font-size: 17px; line-height: 1.5; opacity: 0.85; margin: 0 0 40px; color: rgb(255, 255, 255)">A bespoke contrast circuit built around three rooms — not bolted onto a gym. Better sleep, less inflammation, sharper mood. Twenty minutes is enough; people come back five times a week.</p>
+      <div class="therapy__grid">
+        <div class="therapy__cell">
+          <span class="num">01 · sauna</span>
+          <h3>bespoke sauna</h3>
+          <p style="color: rgb(255, 255, 255)">Custom-built finnish cabin in cedar and slate. 90°c, dim light, no screens. Room for twelve.</p>
+        </div>
+        <div class="therapy__cell">
+          <span class="num">02 · plunge</span>
+          <h3>cold plunge</h3>
+          <p style="color: rgb(255, 255, 255)">4°c, filtered, refreshed daily. Two tubs so the round-trip never queues.</p>
+        </div>
+        <div class="therapy__cell">
+          <span class="num">03 · silence</span>
+          <h3>guided sessions</h3>
+          <p style="color: rgb(255, 255, 255)">Weekly meditative breathwork and sound immersions in a dedicated low-light room. Bowls, gongs, frequencies. No spiritual cosplay.</p>
+        </div>
+      </div>
+      <div class="therapy__benefits">
+        <span>better sleep</span>
+        <span>lower inflammation</span>
+        <span>sharper focus</span>
+        <span>cardiovascular load</span>
+        <span>nervous-system reset</span>
+        <span>recovery between training</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cafe-strip">
+    <div class="cafe-strip__inner">
+      <div>
+        <span class="eyebrow">[ the cafe ]</span>
+        <h2 class="h-display" style="margin-top:14px;">food &amp; wine,<br/><em>not a juice bar.</em></h2>
+      </div>
+      <div>
+        <p>The cafe is the heart of the club, not an afterthought. A short, seasonal menu built around protein, vegetables and fermentation. After 18:00 the natural-wine list opens — around 30 references, low-intervention, mostly small Iberian producers.</p>
+        <div class="cafe-strip__list">
+          <div><h4>menu</h4><p>Tight, seasonal, mostly vegetable, always cooked properly.</p></div>
+          <div><h4>wine</h4><p>~30 natural-wine references. Glasses from €5.</p></div>
+          <div><h4>open</h4><p>Daily 07:00 — 23:30. Members priority after 18:00.</p></div>
+          <div><h4>access</h4><p>Members eat first. Public welcome before lunch.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="faq__head">
+      <span class="eyebrow eyebrow--pomelo">[ honest questions ]</span>
+      <h2 class="h-display">things people<br/><em>actually</em> ask.</h2>
+    </div>
+    <details open>
+      <summary>What does "locked-in forever" actually mean?</summary>
+      <p>The founding rate of €175/month is fixed for as long as your membership is continuous. We will never raise it on you — not for inflation, not for expansion, not for demand. If you cancel and rejoin later, you re-enter at public pricing.</p>
+    </details>
+    <details>
+      <summary>Am I committing to anything by joining the waitlist?</summary>
+      <p>No. Joining the waitlist is free and non-binding. We'll email you when founding membership opens. You decide then.</p>
+    </details>
+    <details>
+      <summary>How do you decide who gets a founding spot?</summary>
+      <p>There's no signup-order queue. Every confirmed waitlister gets first-mover access at the same time, before public access. Whether you signed up first or last, your standing is identical — confirming your email is what matters.</p>
+    </details>
+    <details>
+      <summary>What happens after first-mover access?</summary>
+      <p>If founding units are still available after the waitlist window, the offer opens to the public. If they're gone, the offer is closed and remaining waitlisters are invited at standard membership pricing when the club opens.</p>
+    </details>
+    <details>
+      <summary>When does the club actually open?</summary>
+      <p>Soft launch in Q4 2026, in central Madrid. Founding members get invited to a preview week before public opening.</p>
+    </details>
+    <details>
+      <summary>Why is the cafe equal billing with the club?</summary>
+      <p>Because most wellness clubs treat food as an afterthought — a juice bar, a protein shake. We don't. Members eat well or they don't come back. Equal billing is a promise.</p>
+    </details>
+    <details>
+      <summary>What about non-members and the cafe?</summary>
+      <p>The cafe is open to the public 07:00 — 18:00 every day. After 18:00 it shifts to members + their guests. This way the neighborhood gets the cafe; members get the club.</p>
+    </details>
+  </section>
+
+  <section class="final">
+    <span class="eyebrow">[ get first-mover access ]</span>
+    <h2 style="margin-top:14px">be <em>first</em><br/>through the door.</h2>
+    <p>2-minute waitlist. We email a confirmation right away.</p>
+    <a class="btn btn--dark btn--lg" href="signup.html">join the waitlist →</a>
+  </section>
+
+  <section class="manifesto-teaser">
+    <img class="manifesto-teaser__illo" src="../assets/illustration-7.png" alt="">
+    <div class="manifesto-teaser__inner">
+      <span class="eyebrow">[ the long version ]</span>
+      <h2 class="manifesto-teaser__title">why we're <em>building</em> insane.</h2>
+      <p class="manifesto-teaser__lede" style="color: rgb(230, 217, 217)">Most studios sell single-use rooms — yoga in one, gym in another, sauna somewhere else, a salad you eat alone in the car. We think that's a bad way to live. <em><span style="color: rgb(255, 255, 255);">insane</span></em> brings movement, recovery, and good food into one building, on one membership.</p>
+      <p class="manifesto-teaser__lede" style="color: rgb(255, 255, 255)">The full manifesto goes deeper — the four rooms, the contrast protocol, the cafe, what we mean by "members above subscribers." Worth a read if you're considering founding membership.</p>
+      <a class="manifesto-teaser__link" href="manifesto.html">read the manifesto <span class="arrow">→</span></a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>insane · madrid · 2026</span>
+      <span><a href="manifesto.html"></a></span>
+      <span>hola@insaneproject.com</span>
+    </div>
+  </footer>
+
+  <script src="waitlist.js"></script>
+  <script>
+    /* ===========================================================
+       One-shot hero typewriter.
+       Stamps a localStorage flag the first time it plays so it
+       never replays. 35ms per character, italic comes last in
+       pomelo, then a brief blinking caret that fades into the
+       static state.
+       =========================================================== */
+    (function () {
+      const el = document.getElementById('hero-typed');
+      if (!el) return;
+      const KEY = el.dataset.typedKey || 'insane.hero.typed.v1';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const alreadyPlayed = (() => { try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; } })();
+      if (reduceMotion || alreadyPlayed) return;
+
+      // Lock the headline’s height from the static layout BEFORE we wipe
+      // it — this prevents the page jumping as letters appear.
+      const lockedHeight = el.getBoundingClientRect().height;
+      el.style.setProperty('--locked-h', lockedHeight + 'px');
+      el.classList.add('is-typing');
+
+      // Snapshot the segments so we can replay them character by character
+      // back into the DOM. We type by rebuilding innerHTML each tick —
+      // simplest, sturdiest, no overlay tricks.
+      const SEG = [
+        { html: 'get the<br>',    style: '' },
+        { html: ' shot at<br>founding.', style: '' },
+        { html: 'first',          style: 'font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); letter-spacing: 0;' }
+      ];
+      // Order of typing: pre, post, then em (italic last).
+      const ORDER = [0, 1, 2];
+      // Final assembly order in the DOM: pre, em, post.
+      const ASSEMBLY = [0, 2, 1];
+
+      const STEP = 35;
+      const progress = [0, 0, 0]; // chars revealed per segment
+      const plain = (s) => s.replace(/<br\s*\/?\s*>/gi, '\n');
+      const lengths = SEG.map(s => plain(s.html).length);
+      let activeIdx = ORDER[0];
+
+      function htmlPrefix(seg, n) {
+        // Walk the html and emit only the first n printed chars,
+        // preserving <br> tags as they appear within range.
+        let out = '';
+        let printed = 0;
+        let i = 0;
+        while (i < seg.html.length && printed < n) {
+          if (seg.html[i] === '<') {
+            const close = seg.html.indexOf('>', i);
+            if (close === -1) break;
+            out += seg.html.slice(i, close + 1);
+            // <br> counts as one printed char (the newline).
+            printed += 1;
+            i = close + 1;
+          } else {
+            out += seg.html[i];
+            printed += 1;
+            i += 1;
+          }
+        }
+        return out;
+      }
+
+      function render(withCaret) {
+        let html = '';
+        for (const idx of ASSEMBLY) {
+          const seg = SEG[idx];
+          const n = progress[idx];
+          if (n === 0 && idx !== activeIdx) continue;
+          const open = seg.style ? `<span style="${seg.style}">` : '<span>';
+          const close = '</span>';
+          let chunk = htmlPrefix(seg, n);
+          if (withCaret && idx === activeIdx) {
+            chunk += '<span class="caret" aria-hidden="true"></span>';
+          }
+          html += open + chunk + close;
+        }
+        el.innerHTML = html;
+      }
+
+      function typeSeg(idx, done) {
+        activeIdx = idx;
+        const tick = () => {
+          progress[idx] = Math.min(lengths[idx], progress[idx] + 1);
+          render(true);
+          if (progress[idx] >= lengths[idx]) { done(); return; }
+          setTimeout(tick, STEP);
+        };
+        setTimeout(tick, STEP);
+      }
+
+      function finish() {
+        // Restore the original markup so the headline sits in its final,
+        // canonical state — no caret, no inline-styled spans.
+        el.classList.remove('is-typing');
+        el.style.removeProperty('--locked-h');
+        el.innerHTML = 'get the<br><em>first</em> shot at<br>founding.';
+        try { localStorage.setItem(KEY, '1'); } catch (_) {}
+      }
+
+      // Start blank.
+      render(true);
+
+      // pre → post → em, with a small beat before the italic drops in.
+      typeSeg(0, () => {
+        typeSeg(1, () => {
+          setTimeout(() => {
+            typeSeg(2, () => {
+              setTimeout(finish, 420);
+            });
+          }, 180);
+        });
+      });
+    })();
+  </script>
+  <script>
+    function paint() {
+      const c = window.InsaneWaitlist.getCount();
+      document.getElementById('counter-count').textContent = c.toLocaleString();
+      document.getElementById('spots-count').textContent = c.toLocaleString();
+    }
+    paint();
+    window.addEventListener('insane:waitlist', paint);
+    window.InsaneWaitlist.startDrift();
+
+    // Inline newsletter card under the offer
+    const onEl = document.getElementById('offer-news');
+    const onForm = document.getElementById('offer-news-form');
+    onForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = onForm.email.value.trim();
+      const rx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      onForm.classList.remove('invalid');
+      if (!rx.test(email)) { onForm.classList.add('invalid'); return; }
+      try {
+        const list = JSON.parse(localStorage.getItem('insane_newsletter') || '[]');
+        if (!list.includes(email)) { list.push(email); localStorage.setItem('insane_newsletter', JSON.stringify(list)); }
+      } catch (_) {}
+      onEl.classList.add('ok');
+    });
+  </script>
+
+  <!-- Tweaks panel -->
+  <script>
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "foundingPrice": 180,
+      "publicPrice": 250,
+      "showStrike": true,
+      "bulletCount": 6,
+      "showNewsletterCard": true,
+      "heroAccentColor": "#FE4820"
+    }/*EDITMODE-END*/;
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel">
+    const { useEffect } = React;
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+
+    function applyTweaks(t) {
+      // Prices
+      const amt = document.getElementById('oc-amt');
+      if (amt) amt.textContent = '€' + t.foundingPrice;
+      const strike = document.getElementById('oc-strike');
+      if (strike) strike.textContent = '€' + t.publicPrice + ' / month at public launch';
+      const sav = document.getElementById('oc-savings');
+      if (sav) {
+        const yearly = (t.publicPrice - t.foundingPrice) * 12;
+        sav.textContent = yearly > 0 ? ('save €' + yearly + ' / yr') : '';
+      }
+      const strikeRow = document.getElementById('oc-strike-row');
+      if (strikeRow) strikeRow.style.display = (t.showStrike && t.publicPrice > t.foundingPrice) ? '' : 'none';
+
+      // Bullet count
+      const ul = document.getElementById('oc-bullets');
+      if (ul) {
+        const items = ul.querySelectorAll('li');
+        items.forEach((li, i) => { li.style.display = i < t.bulletCount ? '' : 'none'; });
+      }
+
+      // Newsletter card removed
+
+      // Accent color
+      document.documentElement.style.setProperty('--insane-pomelo', t.heroAccentColor);
+    }
+
+    function Panel() {
+      const [t, setTweak] = window.useTweaks(TWEAK_DEFAULTS);
+      useEffect(() => { applyTweaks(t); }, [t]);
+      const TP = window.TweaksPanel, S = window.TweakSection, Sl = window.TweakSlider, Tg = window.TweakToggle, Sw = window.TweakColor;
+      return (
+        <TP title="Tweaks">
+          <S title="Pricing">
+            <Sl label="Founding price (€/mo)" value={t.foundingPrice} min={75} max={400} step={5} onChange={(v) => setTweak('foundingPrice', v)} />
+            <Sl label="Public price (€/mo)" value={t.publicPrice} min={75} max={500} step={5} onChange={(v) => setTweak('publicPrice', v)} />
+            <Tg label="Show strike-through" value={t.showStrike} onChange={(v) => setTweak('showStrike', v)} />
+          </S>
+          <S title="Offer card">
+            <Sl label="Bullets shown" value={t.bulletCount} min={2} max={6} step={1} onChange={(v) => setTweak('bulletCount', v)} />
+          </S>
+          <S title="Newsletter">
+            <Tg label="Show card under offer" value={t.showNewsletterCard} onChange={(v) => setTweak('showNewsletterCard', v)} />
+          </S>
+          <S title="Color">
+            <Sw label="Accent" value={t.heroAccentColor} options={["#FE4820","#FF6600","#FF8000","#000000"]} onChange={(v) => setTweak('heroAccentColor', v)} />
+          </S>
+        </TP>
+      );
+    }
+    ReactDOM.createRoot(root).render(<Panel />);
+  </script>
+</body>
+</html>

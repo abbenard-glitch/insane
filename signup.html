@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>insane — join the waitlist · v0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    body { background: var(--insane-paper); color: var(--insane-black); min-height: 100vh; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; min-height: 100vh; align-items: stretch; }
+    @media (max-width: 880px) { .wrap { grid-template-columns: 1fr; padding: 24px; } }
+
+    .rail { background: var(--insane-black); color: var(--insane-paper); padding: 36px; display: flex; flex-direction: column; gap: 24px; position: relative; overflow: hidden; }
+    .rail__back { font-family: var(--font-sans); font-size: 13px; text-transform: lowercase; color: var(--insane-paper); text-decoration: none; opacity: 0.7; display: inline-flex; align-items: center; gap: 6px; }
+    .rail__back:hover { opacity: 1; color: var(--insane-pomelo); }
+    .rail__logo { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.03em; text-transform: lowercase; color: var(--insane-pomelo); }
+    .rail__logo span { color: var(--insane-paper); font-weight: 400; }
+    .rail__big { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 0.92; letter-spacing: -0.04em; text-transform: lowercase; margin: auto 0 0; }
+    .rail__big em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-pomelo); }
+    .rail__lede { font-size: 15px; line-height: 1.5; opacity: 0.85; max-width: 380px; }
+    .rail__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 24px; border-top: 1px solid #ffffff20; }
+    .rail__stats h4 { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--insane-pomelo); margin: 0 0 6px; font-weight: 500; }
+    .rail__stats .v { font-family: var(--font-display); font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.03em; }
+    .rail__symbol { position: absolute; right: -50px; top: 30%; width: 240px; opacity: 0.08; filter: brightness(0) invert(1); pointer-events: none; }
+    .eyebrow { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; }
+    .eyebrow--pomelo { color: var(--insane-pomelo); }
+
+    /* Form pane */
+    .pane { padding: 36px 8px; display: flex; flex-direction: column; gap: 28px; }
+    .pane h1 { font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .pane h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .pane p.lede { font-size: 16px; line-height: 1.5; color: var(--insane-graphite); margin: 0; max-width: 480px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--insane-black); }
+    .field input, .field select { font-family: var(--font-sans); font-size: 16px; padding: 14px 16px; background: var(--insane-white); border: 1.5px solid var(--insane-black); border-radius: 6px; color: var(--insane-black); outline: none; transition: border-color 140ms ease, box-shadow 140ms ease; appearance: none; }
+    .field input:focus, .field select:focus { border-color: var(--insane-pomelo); box-shadow: 0 0 0 3px rgba(254, 72, 32, 0.18); }
+    .field.invalid input, .field.invalid select { border-color: var(--insane-pomelo); background: rgba(254, 72, 32, 0.06); }
+    .field .err { font-size: 12px; color: var(--insane-pomelo); font-weight: 500; min-height: 16px; }
+    .field .help { font-size: 12px; color: var(--insane-graphite); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+
+    /* Interest checkbox group, brand-styled */
+    .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .check { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--insane-black); cursor: pointer; user-select: none; background: var(--insane-white); transition: background 140ms, color 140ms; font-family: var(--font-sans); font-size: 14px; text-transform: lowercase; letter-spacing: -0.01em; }
+    .check input { position: absolute; opacity: 0; pointer-events: none; }
+    .check .box { width: 18px; height: 18px; border: 1.5px solid var(--insane-black); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: transparent; }
+    .check input:checked ~ .box { background: var(--insane-black); }
+    .check input:checked ~ .box::after { content: ''; width: 8px; height: 8px; background: var(--insane-pomelo); }
+    .check:has(input:checked) { background: var(--insane-pomelo); }
+
+    /* Honest opt-in */
+    .opt { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; }
+    .opt input { margin-top: 3px; accent-color: var(--insane-pomelo); width: 16px; height: 16px; }
+
+    /* Hold-to-confirm submit
+       The button is fully visible from the start; the pomelo fill
+       sweeps left→right as the user holds. Releasing early resets
+       it. The lockup makes the act of joining feel deliberate —
+       a quiet ritual rather than an idle click. */
+    .submit {
+      position: relative; overflow: hidden; isolation: isolate;
+      font-family: var(--font-sans); font-weight: 600; font-size: 17px;
+      text-transform: lowercase; letter-spacing: -0.01em;
+      padding: 22px 28px;
+      border: 1.5px solid var(--insane-black);
+      background: var(--insane-white); color: var(--insane-black);
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: space-between;
+      border-radius: 0; gap: 16px;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+    .submit::before {
+      /* The pomelo fill sweep. Width is driven by --hold (0–1). */
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+      width: calc(var(--hold, 0) * 100%);
+      background: var(--insane-pomelo);
+      z-index: -1;
+      transition: width 120ms linear, background 200ms ease;
+    }
+    .submit.is-holding::before { transition: width 60ms linear; }
+    .submit.is-released::before { transition: width 320ms cubic-bezier(0.4, 0.0, 0.2, 1); }
+    .submit.is-confirmed { border-color: var(--insane-black); }
+    .submit.is-confirmed::before { background: var(--insane-black); width: 100%; }
+    .submit.is-confirmed { color: var(--insane-pomelo); }
+    .submit:focus-visible { outline: 2px solid var(--insane-pomelo); outline-offset: 3px; }
+    .submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .submit__lbl { display: inline-flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+    .submit__lbl b { font-weight: 600; }
+    .submit__lbl em { font-family: var(--font-serif); font-style: italic; font-weight: 400; opacity: 0.85; font-size: 14px; letter-spacing: 0; }
+    .submit__meta { font-weight: 400; font-size: 12px; opacity: 0.75; letter-spacing: 0.06em; text-transform: lowercase; }
+    .submit__meta b { color: inherit; font-weight: 600; }
+    .submit__bar {
+      /* Hairline progress under the label, redundant with the fill but
+         legible even when fingers cover the button area. */
+      position: absolute; left: 12px; right: 12px; bottom: 8px; height: 2px;
+      background: #00000018; pointer-events: none;
+    }
+    .submit__bar::after {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+      width: calc(var(--hold, 0) * 100%);
+      background: var(--insane-black);
+      transition: width 120ms linear;
+    }
+    .submit.is-confirmed .submit__bar { display: none; }
+
+    .micro { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.06em; color: var(--insane-graphite); }
+
+    /* Success state */
+    .success { display: none; padding: 60px 8px; flex-direction: column; gap: 28px; }
+    .success.on { display: flex; }
+    .success h1 { font-family: var(--font-display); font-weight: 800; font-size: 80px; line-height: 0.92; letter-spacing: -0.04em; text-transform: lowercase; margin: 0; color: var(--insane-pomelo); }
+    .success h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-black); }
+    .success__card { background: var(--insane-pomelo); color: var(--insane-black); border: 1.5px solid var(--insane-black); padding: 28px; }
+    .success__card h3 { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; text-transform: lowercase; margin: 0 0 14px; }
+    .success__card .pos { font-family: var(--font-display); font-weight: 800; font-size: 96px; line-height: 1; letter-spacing: -0.04em; margin: 8px 0; }
+    .success__card .pos small { font-family: var(--font-sans); font-size: 14px; font-weight: 500; opacity: 0.7; letter-spacing: 0; text-transform: lowercase; }
+    .success__card p { font-size: 14px; line-height: 1.5; margin: 0; }
+    .success__next { display: flex; flex-direction: column; gap: 10px; }
+    .success__next a { font-family: var(--font-sans); font-size: 14px; color: var(--insane-black); }
+
+    .pane.hide { display: none; }
+  </style>
+</head>
+<body data-screen-label="signup">
+  <div class="wrap">
+
+    <!-- Side rail -->
+    <aside class="rail">
+      <a class="rail__back" href="index.html">← back</a>
+      <div class="rail__logo">insane <span>(social sports club)</span></div>
+      <span class="eyebrow eyebrow--pomelo" style="margin-top:auto;">[ founding membership · 100 spots ]</span>
+      <h2 class="rail__big">join the<br/><em>first 100.</em></h2>
+      <p class="rail__lede">Free, non-binding. We email when founding membership opens — and only then. Every confirmed waitlister gets first-mover access at the same time, before public access.</p>
+      <div class="rail__stats">
+        <div><h4>on the list</h4><div class="v" id="rail-count">—</div></div>
+        <div><h4>founding spots</h4><div class="v" id="rail-left">—</div></div>
+      </div>
+      <img class="rail__symbol" src="../assets/symbol-prohibido.png" alt=""/>
+    </aside>
+
+    <!-- Form -->
+    <main class="pane" id="form-pane">
+      <header style="display:flex;flex-direction:column;gap:14px;">
+        <span class="eyebrow eyebrow--pomelo">[ 2 minutes · no payment yet ]</span>
+        <h1>tell us<br/><em>who you are.</em></h1>
+        <p class="lede">Four fields. We'll send a confirmation email the moment you join — and when founding membership opens, every confirmed waitlister gets first-mover access at the same time, before public access.</p>
+        <ol style="list-style:none;padding:14px 16px;margin:4px 0 0;border:1px solid var(--insane-black);background:var(--insane-white);display:flex;flex-direction:column;gap:6px;">
+          <li style="font-size:13px;line-height:1.45;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;"><b style="font-family:var(--font-display);color:var(--insane-pomelo);font-weight:800;letter-spacing:-0.02em;">01</b><span><b style="font-weight:600;">Confirmation email, immediately.</b> A one-click confirm link from <i>hola@insaneproject.com</i> — confirming is what gets you first-mover access.</span></li>
+          <li style="font-size:13px;line-height:1.45;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;"><b style="font-family:var(--font-display);color:var(--insane-pomelo);font-weight:800;letter-spacing:-0.02em;">02</b><span><b style="font-weight:600;">First-mover access for everyone confirmed.</b> When founding membership opens, every confirmed waitlister gets the offer at the same time, before public access. No queue, no positional advantage.</span></li>
+          <li style="font-size:13px;line-height:1.45;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:baseline;"><b style="font-family:var(--font-display);color:var(--insane-pomelo);font-weight:800;letter-spacing:-0.02em;">03</b><span><b style="font-weight:600;">Then nothing.</b> No newsletter. We email when there's something real — opening date, your founding offer, or a Madrid preview event.</span></li>
+        </ol>
+      </header>
+
+      <form id="signup-form" novalidate style="display:flex;flex-direction:column;gap:18px;">
+
+        <div class="field" id="f-name">
+          <label for="name">your name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required placeholder="Mateo Álvarez"/>
+          <div class="err"></div>
+        </div>
+
+        <div class="row">
+          <div class="field" id="f-email">
+            <label for="email">email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required placeholder="hola@madrid.es"/>
+            <div class="err"></div>
+          </div>
+          <div class="field" id="f-postcode">
+            <label for="postcode">madrid postcode</label>
+            <input type="text" id="postcode" name="postcode" inputmode="numeric" maxlength="5" required placeholder="28004"/>
+            <div class="err"></div>
+          </div>
+        </div>
+
+        <div class="field" id="f-interest">
+          <label>most interested in <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--insane-graphite);font-size:12px;">— pick at least one</span></label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="interest" value="yoga"/><span class="box"></span>yoga</label>
+            <label class="check"><input type="checkbox" name="interest" value="gym"/><span class="box"></span>gym</label>
+            <label class="check"><input type="checkbox" name="interest" value="contrast"/><span class="box"></span>contrast therapy</label>
+            <label class="check"><input type="checkbox" name="interest" value="cafe"/><span class="box"></span>cafe + wine</label>
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <label class="opt">
+          <input type="checkbox" id="opt-founding" checked>
+          <span><b style="font-weight:600">Yes, consider me for founding membership.</b> I'd like first-mover access to a founding spot at the locked-in rate of €180/month. Non-binding.</span>
+        </label>
+
+        <button class="submit" type="submit" id="submit-btn" aria-label="Press and hold to join the waitlist">
+          <span class="submit__lbl"><b id="submit-label">press &amp; hold</b><em id="submit-sub">to join the waitlist</em></span>
+          <span class="submit__meta" id="submit-meta">2s · <b>non-binding</b></span>
+          <span class="submit__bar" aria-hidden="true"></span>
+        </button>
+
+        <p class="micro">We'll send a confirmation email right away. By submitting, you agree we may email you about insane (social sports club). One unsubscribe link in every email. We won't share your address.</p>
+      </form>
+    </main>
+
+    <!-- Success -->
+    <main class="pane success" id="success-pane">
+      <span class="eyebrow eyebrow--pomelo">[ check your inbox ]</span>
+      <h1>almost in.<br/><em>confirm</em> your spot.</h1>
+      <p class="lede" id="success-lede">We just sent a confirmation email to <b id="success-email">—</b>. Click the link to confirm. <b>Every confirmed waitlister gets first-mover access to the founding offer at the same time, before public access.</b></p>
+      <div style="display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--insane-black);background:var(--insane-white);max-width:520px;">
+        <div style="font-family:var(--font-sans);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500;color:var(--insane-pomelo);">[ what happens now ]</div>
+        <div style="font-size:14px;line-height:1.5;"><b>1.</b> Confirm via the email we just sent. Takes 5 seconds.</div>
+        <div style="font-size:14px;line-height:1.5;"><b>2.</b> When founding membership opens, every confirmed waitlister gets the offer at the same time, before public access.</div>
+        <div style="font-size:14px;line-height:1.5;"><b>3.</b> Decide then. Still non-binding.</div>
+      </div>
+
+      <div class="success__card">
+        <h3>you're confirmed for first-mover access</h3>
+        <div class="pos" style="font-size:64px;">first<em style="font-family:var(--font-serif);font-style:italic;font-weight:400;"> in line</em></div>
+        <p id="success-status">Confirm your email and you're in. Every confirmed waitlister gets the founding offer at the same time, before public access — your standing is identical to everyone else who confirms.</p>
+      </div>
+
+      <div class="success__next">
+        <span class="micro" style="text-transform:uppercase;letter-spacing:0.16em;">[ what's next ]</span>
+        <a href="manifesto.html">→ read the manifesto</a>
+        <a href="offer.html">→ see the founding offer in detail</a>
+        <a href="index.html">→ back to home</a>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="waitlist.js"></script>
+  <script>
+    // Rail counter painting
+    function paintRail() {
+      const c = window.InsaneWaitlist.getCount();
+      const cap = window.InsaneWaitlist.CAP_FOUNDING;
+      document.getElementById('rail-count').textContent = c.toLocaleString();
+      document.getElementById('rail-left').textContent = Math.max(0, cap - c);
+    }
+    paintRail();
+    window.addEventListener('insane:waitlist', paintRail);
+    window.InsaneWaitlist.startDrift();
+
+    // Validation
+    const form = document.getElementById('signup-form');
+    const setErr = (id, msg) => {
+      const f = document.getElementById(id);
+      f.classList.toggle('invalid', !!msg);
+      f.querySelector('.err').textContent = msg || '';
+    };
+
+    function validate() {
+      let ok = true;
+      const name = form.name.value.trim();
+      if (name.length < 2) { setErr('f-name', 'Please tell us your name.'); ok = false; }
+      else setErr('f-name', '');
+
+      const email = form.email.value.trim();
+      const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRx.test(email)) { setErr('f-email', 'Looks like that email isn’t quite right.'); ok = false; }
+      else setErr('f-email', '');
+
+      const pc = form.postcode.value.trim();
+      if (!/^\d{5}$/.test(pc)) { setErr('f-postcode', '5 digits, please.'); ok = false; }
+      else if (!pc.startsWith('28')) { setErr('f-postcode', 'Madrid postcodes start with 28 — we open in Madrid first.'); ok = false; }
+      else setErr('f-postcode', '');
+
+      const interests = [...form.querySelectorAll('input[name=interest]:checked')];
+      if (interests.length === 0) { setErr('f-interest', 'Pick at least one — even just one is fine.'); ok = false; }
+      else setErr('f-interest', '');
+
+      return ok;
+    }
+
+    // Live validate on blur after first submit attempt
+    let attempted = false;
+    form.addEventListener('input', (e) => { if (attempted) validate(); });
+    form.addEventListener('change', (e) => { if (attempted) validate(); });
+
+    /* ===========================================================
+       Hold-to-confirm.
+
+       The button no longer submits on click. Instead, the user must
+       press and hold for HOLD_MS. Letting go before the threshold
+       resets the fill smoothly. Reaching 100% triggers the form
+       submission once and locks the button into the "confirmed"
+       state.
+
+       Why: signing up is the act that flips a tile on the founders'
+       wall. The hold makes that act feel intentional and physical —
+       a quiet ritual rather than an idle click. It also catches
+       accidental double-submits without needing a confirm dialog.
+       =========================================================== */
+    const HOLD_MS = 2000;
+    const submitBtn = document.getElementById('submit-btn');
+    const submitLabel = document.getElementById('submit-label');
+    const submitSub = document.getElementById('submit-sub');
+    const submitMeta = document.getElementById('submit-meta');
+
+    let holdRAF = null;
+    let holdStart = 0;
+    let holdProgress = 0;     // 0–1
+    let holding = false;
+    let confirmed = false;
+
+    function setHoldVar(v) {
+      submitBtn.style.setProperty('--hold', v.toFixed(3));
+    }
+
+    function tickHold(now) {
+      if (!holding) return;
+      const elapsed = now - holdStart;
+      holdProgress = Math.min(1, elapsed / HOLD_MS);
+      setHoldVar(holdProgress);
+
+      // Update label as it fills.
+      if (holdProgress < 0.5) {
+        submitLabel.textContent = 'keep holding';
+        submitSub.textContent = '— stoic excitement';
+      } else if (holdProgress < 0.99) {
+        submitLabel.textContent = 'almost';
+        submitSub.textContent = '— don’t let go';
+      }
+
+      if (holdProgress >= 1) {
+        completeHold();
+        return;
+      }
+      holdRAF = requestAnimationFrame(tickHold);
+    }
+
+    function startHold(e) {
+      if (confirmed || submitBtn.disabled) return;
+      // Validate first — don’t let users hold a broken form.
+      attempted = true;
+      if (!validate()) {
+        // Shake the first invalid field to draw the eye.
+        const firstInvalid = document.querySelector('.field.invalid input, .field.invalid select');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+      e.preventDefault();
+      holding = true;
+      holdStart = performance.now() - holdProgress * HOLD_MS; // resume from where we released
+      submitBtn.classList.add('is-holding');
+      submitBtn.classList.remove('is-released');
+      holdRAF = requestAnimationFrame(tickHold);
+    }
+
+    function releaseHold() {
+      if (!holding || confirmed) return;
+      holding = false;
+      cancelAnimationFrame(holdRAF);
+      submitBtn.classList.remove('is-holding');
+      submitBtn.classList.add('is-released');
+      // Smoothly drain the fill back to 0.
+      const t0 = performance.now();
+      const from = holdProgress;
+      const dur = 320 * from;
+      function drain(now) {
+        if (holding || confirmed) return;
+        const k = Math.min(1, (now - t0) / Math.max(60, dur));
+        holdProgress = from * (1 - k);
+        setHoldVar(holdProgress);
+        if (k < 1) requestAnimationFrame(drain);
+        else { holdProgress = 0; submitBtn.classList.remove('is-released'); }
+      }
+      requestAnimationFrame(drain);
+      // Restore label.
+      submitLabel.textContent = 'press & hold';
+      submitSub.textContent = 'to join the waitlist';
+    }
+
+    function completeHold() {
+      if (confirmed) return;
+      confirmed = true;
+      holding = false;
+      cancelAnimationFrame(holdRAF);
+      submitBtn.classList.remove('is-holding', 'is-released');
+      submitBtn.classList.add('is-confirmed');
+      setHoldVar(1);
+      submitLabel.textContent = 'confirmed';
+      submitSub.textContent = '— sending email';
+      submitMeta.innerHTML = 'check your inbox';
+      // Tiny haptic on supported devices.
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+      // Hand off to the existing submit pipeline after a beat.
+      setTimeout(() => form.requestSubmit(), 220);
+    }
+
+    submitBtn.addEventListener('pointerdown', (e) => { submitBtn.setPointerCapture(e.pointerId); startHold(e); });
+    submitBtn.addEventListener('pointerup', releaseHold);
+    submitBtn.addEventListener('pointercancel', releaseHold);
+    submitBtn.addEventListener('pointerleave', releaseHold);
+    // Keyboard: Space/Enter held = same behavior.
+    submitBtn.addEventListener('keydown', (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(e); }
+    });
+    submitBtn.addEventListener('keyup', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') releaseHold();
+    });
+    // Block plain click submission — the hold is the only path.
+    submitBtn.addEventListener('click', (e) => { if (!confirmed) e.preventDefault(); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      attempted = true;
+      if (!validate()) return;
+      // Only proceed if the hold has confirmed.
+      if (!confirmed) return;
+
+      const data = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        postcode: form.postcode.value.trim(),
+        interests: [...form.querySelectorAll('input[name=interest]:checked')].map(i => i.value),
+        founding: form.querySelector('#opt-founding').checked,
+        ts: Date.now(),
+      };
+
+      // Derive initials from the name; push the entry into the wall.
+      const initials = data.name.split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase() || 'X';
+      const entry = window.InsaneWaitlist.pushEntry(initials);
+      // Hand off to the validation landing — that page stamps the entry,
+      // shows the ticket and the user's illustration.
+      const qs = new URLSearchParams({ n: String(entry.n), i: initials, email: data.email });
+      setTimeout(() => { window.location.href = 'validation.html?' + qs.toString(); }, 320);
+      return;
+
+      // Render success
+      document.getElementById('form-pane').classList.add('hide');
+      const ok = document.getElementById('success-pane');
+      ok.classList.add('on');
+      document.getElementById('success-email').textContent = data.email;
+      const status = document.getElementById('success-status');
+      if (data.founding) {
+        status.innerHTML = `Confirm your email and you're in for first-mover access to founding membership. Every confirmed waitlister gets the offer at the same time, before public access — your standing is identical to everyone else who confirms.`;
+      } else {
+        status.innerHTML = `Confirm your email and you're in. Every confirmed waitlister gets first-mover access when membership opens, at the same time, before public access. Tell us at that point if you'd like a founding spot.`;
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  </script>
+</body>
+</html>
