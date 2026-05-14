@@ -1,0 +1,198 @@
+/* ===========================================================
+   insane — colors & type
+   Source: insane Brand Book 2026 (Making Great)
+   =========================================================== */
+
+/* ---------- Fonts ---------- */
+/* Local files we received */
+@font-face {
+  font-family: "Fustat Local";
+  src: url("./fonts/Fustat-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif Local";
+  src: url("./fonts/InstrumentSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Full families (all weights / italic) — pulled from Google Fonts.
+   Both Fustat and Instrument Serif are official Google Fonts releases,
+   so this is the canonical source, not a substitution. */
+@import url("https://fonts.googleapis.com/css2?family=Fustat:wght@200;300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap");
+
+:root {
+  /* ---------- Brand color palette ---------- */
+  /* Primary citrus */
+  --insane-pomelo:   #FE4820;  /* Primary brand color (grapefruit red-orange) */
+  --insane-mandarina:#FF6600;  /* Mandarin */
+  --insane-papaya:   #FF8000;  /* Papaya */
+
+  /* Neutrals */
+  --insane-white:    #FFFFFF;
+  --insane-graphite: #303030;
+  --insane-black:    #000000;
+
+  /* Soft warm off-white used in posters / paper feel */
+  --insane-paper:    #F4EFE7;
+
+  /* ---------- Semantic foreground / background ---------- */
+  --bg:        var(--insane-paper);
+  --bg-alt:    var(--insane-white);
+  --bg-invert: var(--insane-black);
+  --bg-warm:   var(--insane-pomelo);
+
+  --fg:        var(--insane-black);
+  --fg-muted:  var(--insane-graphite);
+  --fg-invert: var(--insane-white);
+  --fg-accent: var(--insane-pomelo);
+
+  --border:        #1111111A;     /* hairline on light bg */
+  --border-strong: var(--insane-black);
+  --border-invert: #FFFFFF1F;
+
+  /* ---------- Type families ---------- */
+  --font-sans:    "Fustat", "Fustat Local", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Fustat", "Fustat Local", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif:   "Instrument Serif", "Instrument Serif Local", "Times New Roman", Georgia, serif;
+
+  /* ---------- Type scale (clamped fluid where useful) ---------- */
+  --fs-xs:   12px;
+  --fs-sm:   14px;
+  --fs-base: 16px;
+  --fs-md:   18px;
+  --fs-lg:   22px;
+  --fs-xl:   28px;
+  --fs-2xl:  40px;
+  --fs-3xl:  64px;
+  --fs-4xl:  96px;
+  --fs-5xl:  144px;
+
+  /* Tracking (per brandbook: -3% on logo & primary headlines) */
+  --tracking-tight:   -0.03em;
+  --tracking-normal:  0;
+  --tracking-loose:   0.04em;
+  --tracking-eyebrow: 0.16em;   /* uppercase eyebrows / tags */
+
+  /* Line height (brandbook: -3% line spacing on Fustat headlines) */
+  --lh-tight:   0.94;
+  --lh-display: 1.0;
+  --lh-heading: 1.08;
+  --lh-body:    1.45;
+
+  /* ---------- Radius ---------- */
+  --r-0:   0px;
+  --r-1:   2px;
+  --r-2:   6px;
+  --r-3:   12px;
+  --r-pill: 999px;
+
+  /* ---------- Spacing ---------- */
+  --s-1:  4px;
+  --s-2:  8px;
+  --s-3:  12px;
+  --s-4:  16px;
+  --s-5:  24px;
+  --s-6:  32px;
+  --s-7:  48px;
+  --s-8:  64px;
+  --s-9:  96px;
+  --s-10: 128px;
+
+  /* ---------- Shadow / elevation ----------
+     The brand is print-led; shadows are sparing.
+     Use a single soft elevation for floating UI only. */
+  --shadow-card:  0 1px 0 rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-pop:   0 12px 40px rgba(0,0,0,0.18);
+
+  /* ---------- Motion ---------- */
+  --ease-out:    cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-inout:  cubic-bezier(0.6, 0, 0.2, 1);
+  --dur-fast:    140ms;
+  --dur-base:    240ms;
+  --dur-slow:    480ms;
+}
+
+/* ---------- Semantic role classes (use these, not raw vars, in markup) ---------- */
+
+/* Display headlines — Fustat Bold/ExtraBold, lowercase, tight tracking */
+.display-xl,
+.display-lg,
+.display-md,
+h1.display, h2.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-display);
+  text-transform: lowercase;
+  color: var(--fg);
+}
+.display-xl { font-size: var(--fs-5xl); line-height: var(--lh-tight); }
+.display-lg { font-size: var(--fs-4xl); line-height: var(--lh-tight); }
+.display-md { font-size: var(--fs-3xl); }
+
+/* Editorial display — Instrument Serif italic, used as accent */
+.editorial,
+.editorial-lg {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: var(--lh-heading);
+  color: var(--fg);
+}
+.editorial-lg { font-size: var(--fs-3xl); }
+.editorial    { font-size: var(--fs-2xl); }
+
+/* Headings */
+h1, .h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-3xl); line-height: var(--lh-heading); letter-spacing: var(--tracking-tight); text-transform: lowercase; }
+h2, .h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-2xl); line-height: var(--lh-heading); letter-spacing: var(--tracking-tight); text-transform: lowercase; }
+h3, .h3 { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl);  line-height: var(--lh-heading); letter-spacing: var(--tracking-tight); text-transform: lowercase; }
+h4, .h4 { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lg);  line-height: var(--lh-heading); letter-spacing: var(--tracking-tight); text-transform: lowercase; }
+
+/* Body */
+.body-lg { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-md);   line-height: var(--lh-body); color: var(--fg); }
+.body,
+p        { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-base); line-height: var(--lh-body); color: var(--fg); }
+.body-sm { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-sm);   line-height: var(--lh-body); color: var(--fg-muted); }
+
+/* Eyebrow / tag — uppercase mono-ish utility */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Descriptor (signature lockup form) — e.g. insane (social sports club) */
+.descriptor-lockup {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  text-transform: lowercase;
+  line-height: 1;
+}
+.descriptor-lockup .descriptor {
+  font-weight: 400;
+}
+
+/* Useful resets */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
