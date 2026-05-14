@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>insane — a social wellness club in Madrid · v0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../colors_and_type.css">
+  <style>
+    :root { --max: 1200px; }
+    body { background: var(--insane-paper); color: var(--insane-black); }
+
+    .btn { font-family: var(--font-sans); font-weight: 600; font-size: 15px; text-transform: lowercase; letter-spacing: -0.01em; padding: 16px 24px; border: 1.5px solid var(--insane-black); background: transparent; color: var(--insane-black); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; border-radius: 0; text-decoration: none; transition: background 140ms ease, color 140ms ease; }
+    .btn--primary { background: var(--insane-pomelo); color: var(--insane-black); }
+    .btn--primary:hover { background: var(--insane-black); color: var(--insane-pomelo); }
+    .btn--ghost-light { color: var(--insane-paper); border-color: var(--insane-paper); }
+    .btn--ghost-light:hover { background: var(--insane-paper); color: var(--insane-black); }
+    .btn--sm { font-size: 13px; padding: 9px 14px; border-width: 1px; }
+    .btn:active { transform: scale(.97); transition: transform 80ms ease; }
+
+    .eyebrow { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--insane-black); }
+    .eyebrow--pomelo { color: var(--insane-pomelo); }
+    .eyebrow--paper { color: var(--insane-paper); opacity: 0.7; }
+
+    /* Nav */
+    .nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: var(--insane-black); color: var(--insane-paper); border-bottom: 1px solid #ffffff14; }
+    .nav__logo { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.03em; text-transform: lowercase; color: var(--insane-pomelo); text-decoration: none; display: flex; }
+    .nav__logo span { color: var(--insane-paper); font-weight: 400; }
+    .nav__counter { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--insane-paper); display: flex; align-items: center; gap: 8px; }
+    .nav__counter .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--insane-pomelo); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+    .nav__counter b { color: var(--insane-pomelo); font-weight: 700; letter-spacing: 0; }
+
+    /* Hero */
+    .hero { background: var(--insane-black); color: var(--insane-paper); padding: 80px 32px 64px; min-height: 88vh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .hero__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: var(--max); width: 100%; margin: 0 auto; }
+    .hero__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(72px, 14vw, 200px); line-height: 0.88; letter-spacing: -0.04em; text-transform: lowercase; max-width: var(--max); width: 100%; margin: auto auto; color: var(--insane-paper); }
+    .hero__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--insane-pomelo); }
+    .hero__bottom { max-width: var(--max); width: 100%; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; padding-top: 48px; border-top: 1px solid #ffffff20; }
+    .hero__lede { font-size: 18px; line-height: 1.5; max-width: 520px; opacity: 0.85; margin: 0; }
+    .hero__cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .hero__symbol { position: absolute; right: -40px; top: 50%; width: 220px; transform: translateY(-50%); opacity: 0.18; pointer-events: none; }
+
+    /* Cursor-trailing prohibido — hero only. Sits on top of the hero
+       artwork, follows the cursor with eased lag so it feels like a
+       weighted brand mark rather than a sticker glued to the pointer. */
+    .hero__cursor {
+      position: absolute;
+      left: 0; top: 0;
+      width: 28px; height: 28px;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+      transition: opacity 220ms ease;
+      z-index: 3;
+    }
+    .hero.is-cursor-on .hero__cursor { opacity: 0.6; }
+    @media (hover: none), (prefers-reduced-motion: reduce) {
+      .hero__cursor { display: none; }
+    }
+
+    /* Marquee */
+    .marquee { background: var(--insane-pomelo); color: var(--insane-black); padding: 18px 0; overflow: hidden; border-top: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); }
+    .marquee__track { display: inline-flex; gap: 48px; white-space: nowrap; animation: scroll 30s linear infinite; font-family: var(--font-display); font-weight: 800; font-size: 48px; letter-spacing: -0.03em; text-transform: lowercase; line-height: 1; }
+    .marquee__track em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; opacity: 0.7; }
+    @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Pillars open-into-fullbleed.
+       Click a card → it scales to fill the viewport, layout-stable via FLIP.
+       The card body fades out and a detail panel fades in within the same
+       container. Esc / close button reverses it. Reveal-on-scroll handled
+       per-card via [data-reveal]. */
+    .pillar { transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease; position: relative; }
+    .pillar { cursor: pointer; }
+    .pillar .pillar__illo { transition: transform 320ms cubic-bezier(.2,.7,.2,1); }
+    .pillar:hover .pillar__illo { transform: scale(1.06) rotate(-2deg); }
+    .pillar:hover { box-shadow: inset 0 0 0 9999px rgba(0,0,0,0.025); }
+    /* Click-affordance tag in the corner. Pulses softly so the grid
+       reads as interactive, not just decorative. */
+    .pillar__open {
+      position: absolute; top: 16px; right: 16px;
+      font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 6px 10px; border: 1px solid currentColor; border-radius: 999px;
+      opacity: 0.55;
+      pointer-events: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: opacity 200ms ease, transform 200ms ease, background 200ms ease, color 200ms ease;
+    }
+    .pillar__open .arr { display: inline-block; transition: transform 200ms ease; }
+    .pillar:hover .pillar__open { opacity: 1; transform: translate(-2px, 2px); background: currentColor; color: var(--insane-paper); }
+    .pillar:hover .pillar__open .arr { transform: translate(2px, -2px); }
+    .pillar--paper:hover .pillar__open { color: var(--insane-graphite); }
+    .pillar--pomelo:hover .pillar__open { color: var(--insane-paper); }
+    .pillar--mandarina:hover .pillar__open { color: var(--insane-graphite); }
+    @media (prefers-reduced-motion: no-preference) {
+      .pillar__open { animation: pillarPulse 2.6s ease-in-out infinite; }
+    }
+    @keyframes pillarPulse {
+      0%, 100% { opacity: 0.4; }
+      50%      { opacity: 0.75; }
+    }
+    .pillar[data-reveal] {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 700ms cubic-bezier(.2,.7,.2,1), transform 700ms cubic-bezier(.2,.7,.2,1);
+    }
+    .pillar[data-reveal="in"] { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .pillar[data-reveal] { transform: none; transition: opacity 240ms linear; }
+    }
+
+    /* Open state: clone the card to a position:fixed twin so the layout
+       slot keeps its size while the card animates over the viewport. */
+    .pillar-stage { position: fixed; inset: 0; pointer-events: none; z-index: 80; }
+    .pillar-stage.is-active { pointer-events: auto; }
+    .pillar-scrim {
+      position: absolute; inset: 0; background: rgba(11,10,9,0.45);
+      opacity: 0; transition: opacity 320ms ease;
+      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    }
+    .pillar-stage.is-active .pillar-scrim { opacity: 1; }
+
+    .pillar-clone {
+      position: absolute; left: 0; top: 0; width: 0; height: 0;
+      transform-origin: 0 0;
+      will-change: transform, width, height;
+      transition: transform 520ms cubic-bezier(.2,.8,.2,1),
+                  width 520ms cubic-bezier(.2,.8,.2,1),
+                  height 520ms cubic-bezier(.2,.8,.2,1);
+      overflow: hidden;
+      box-shadow: 0 40px 120px -20px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column;
+    }
+    .pillar-clone__inner {
+      position: relative; flex: 1;
+      padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 18px;
+      min-height: 0;
+    }
+    .pillar-clone__close {
+      position: absolute; top: 20px; right: 20px;
+      width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(0,0,0,0.08); color: inherit;
+      border: 0; cursor: pointer;
+      font-family: var(--font-sans); font-size: 22px; line-height: 1;
+      display: grid; place-items: center;
+      opacity: 0; transition: opacity 240ms ease 200ms, background 140ms ease;
+    }
+    .pillar-clone__close:hover { background: rgba(0,0,0,0.16); }
+    .pillar-stage.is-open .pillar-clone__close { opacity: 1; }
+    /* Card-state content (the original markup) fades out as detail fades in. */
+    .pillar-clone__card { display: flex; flex-direction: column; gap: 14px; transition: opacity 220ms ease; }
+    .pillar-clone__card .pillar__title { font-size: clamp(44px, 6vw, 88px); }
+    .pillar-stage.is-open .pillar-clone__card { opacity: 0; }
+
+    .pillar-clone__detail {
+      position: absolute; inset: 0;
+      padding: clamp(40px, 6vw, 96px); padding-top: clamp(60px, 7vw, 110px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-content: start;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 320ms ease 180ms, transform 320ms ease 180ms;
+      pointer-events: none;
+      overflow: auto;
+    }
+    @media (max-width: 880px) {
+      .pillar-clone__detail { grid-template-columns: 1fr; padding: 80px 28px 32px; }
+    }
+    .pillar-stage.is-open .pillar-clone__detail { opacity: 1; transform: none; pointer-events: auto; }
+    .pillar-clone__detail h2 {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(56px, 7vw, 112px); line-height: 0.92; letter-spacing: -0.03em;
+      text-transform: lowercase; margin: 0;
+    }
+    .pillar-clone__detail h2 em {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0;
+    }
+    .pillar-clone__detail .lede {
+      font-size: clamp(15px, 1.2vw, 19px); line-height: 1.55; max-width: 48ch; margin: 16px 0 0; color: inherit; opacity: 0.85;
+    }
+    .pillar-clone__detail dl {
+      margin: 0; display: grid; grid-template-columns: 1fr; gap: 0;
+      border-top: 1px solid currentColor;
+    }
+    .pillar-clone__detail dl > div {
+      display: grid; grid-template-columns: 90px 1fr; gap: 16px;
+      padding: 14px 0; border-bottom: 1px solid currentColor; align-items: baseline;
+    }
+    .pillar-clone__detail dt {
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em;
+      text-transform: uppercase; opacity: 0.6;
+    }
+    .pillar-clone__detail dd {
+      margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 1.45;
+    }
+    .pillar-clone__detail dd b {
+      font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.01em;
+    }
+    .pillar-clone__detail .pillar-meta {
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .pillar-clone__detail .pillar-meta__row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid currentColor;
+    }
+    .pillar-clone__detail .pillar-meta__row b {
+      font-family: var(--font-display); font-weight: 800; font-size: 32px; letter-spacing: -0.02em;
+    }
+    .pillar-clone__detail .pillar-meta__row span {
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em;
+      text-transform: uppercase; opacity: 0.6;
+    }
+    .pillar-clone__detail .eyebrow { opacity: 0.7; }
+
+    /* Lock body scroll while a pillar is open. */
+    body.pillar-locked { overflow: hidden; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pillar-clone, .pillar-scrim { transition: opacity 240ms linear; }
+      .pillar-clone__card, .pillar-clone__detail { transition: opacity 240ms linear; transform: none !important; }
+    }
+
+    /* Generic section */
+    section.block { padding: 96px 32px; max-width: var(--max); margin: 0 auto; }
+    .h-display { font-family: var(--font-display); font-weight: 800; font-size: clamp(48px, 7vw, 96px); line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .h-display em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+    .lede { font-size: 19px; line-height: 1.5; color: var(--insane-graphite); max-width: 640px; margin: 18px 0 0; }
+
+    /* Manifesto block */
+    .manifesto { background: var(--insane-pomelo); color: var(--insane-black); padding: 120px 32px; }
+    .manifesto > div { max-width: var(--max); margin: 0 auto; }
+    .manifesto__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 8vw, 112px); line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 24px 0 56px; max-width: 1100px; }
+    .manifesto__title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+    .manifesto__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 32px; border-top: 1.5px solid var(--insane-black); }
+    .manifesto__cols p { font-size: 16px; line-height: 1.55; margin: 0; }
+
+    /* Pillars */
+    .pillars__head { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin-bottom: 56px; }
+    .pillars__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border: 1.5px solid var(--insane-black); }
+    .pillar { padding: 36px; min-height: 320px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; border-right: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); }
+    .pillar:nth-child(2n) { border-right: 0; }
+    .pillar:nth-last-child(-n+2) { border-bottom: 0; }
+    .pillar--paper { background: var(--insane-paper); }
+    .pillar--pomelo { background: var(--insane-pomelo); }
+    .pillar--black { background: var(--insane-black); color: var(--insane-paper); }
+    .pillar--mandarina { background: var(--insane-mandarina); }
+    .pillar__title { font-family: var(--font-display); font-weight: 800; font-size: 44px; line-height: 0.98; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .pillar__body { font-size: 15px; line-height: 1.5; max-width: 360px; opacity: 0.9; margin: 0; }
+    .pillar__illo { position: absolute; right: -16px; bottom: -16px; width: 160px; mix-blend-mode: multiply; opacity: 0.95; pointer-events: none; }
+    .pillar--black .pillar__illo { filter: invert(1); mix-blend-mode: screen; opacity: 0.7; }
+
+    /* Cafe block — equal billing per brief */
+    .cafe { background: var(--insane-black); color: var(--insane-paper); padding: 120px 32px; }
+    .cafe__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+    .cafe__copy { display: flex; flex-direction: column; gap: 20px; }
+    .cafe__copy h2 { color: var(--insane-paper); }
+    .cafe__copy h2 em { color: var(--insane-pomelo); }
+    .cafe__copy p { font-size: 18px; line-height: 1.5; max-width: 520px; opacity: 0.88; margin: 0; }
+    .cafe__pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 24px; border-top: 1px solid #ffffff20; }
+    .cafe__pillars > div { display: flex; flex-direction: column; gap: 6px; }
+    .cafe__pillars h4 { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--insane-pomelo); margin: 0; font-weight: 500; }
+    .cafe__pillars p { font-size: 14px; line-height: 1.45; opacity: 0.85; margin: 0; }
+    .cafe__art { position: relative; aspect-ratio: 1/1; display: grid; place-items: center; }
+    .cafe__plate {
+      position: relative;
+      width: var(--art-plate-size, 78%); aspect-ratio: 1/1;
+      display: grid; place-items: center;
+      background: var(--art-plate-bg, var(--insane-graphite));
+      border-radius: var(--art-plate-radius, 999px);
+      transition: background 240ms ease, border-radius 240ms ease, width 240ms ease;
+    }
+    .cafe__plate--none { background: transparent; }
+    .cafe__egg {
+      width: var(--art-egg-size, 62%);
+      transform: rotate(var(--art-egg-rot, -4deg)) scale(var(--art-egg-scale, 1));
+      transition: transform 240ms ease, width 240ms ease, filter 240ms ease;
+      filter: var(--art-egg-filter, brightness(0) invert(1));
+      pointer-events: none;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .cafe__egg { animation: eggHover 7s ease-in-out infinite; }
+    }
+    @keyframes eggHover {
+      0%, 100% { transform: rotate(var(--art-egg-rot, -4deg)) scale(var(--art-egg-scale, 1)) translateY(0); }
+      50%      { transform: rotate(calc(var(--art-egg-rot, -4deg) + 2deg)) scale(var(--art-egg-scale, 1)) translateY(-8px); }
+    }
+
+    /* Founding offer block */
+    .offer { background: var(--insane-paper); padding: 96px 32px; }
+    .offer__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+    .offer__head { display: flex; flex-direction: column; gap: 14px; }
+    .offer__big { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 7vw, 96px); line-height: 0.96; letter-spacing: -0.03em; text-transform: lowercase; margin: 0; }
+    .offer__big em { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .offer__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; border: 1.5px solid var(--insane-black); }
+    .offer__list li { display: grid; grid-template-columns: 32px 1fr; padding: 18px 22px; border-bottom: 1px solid #00000018; gap: 14px; align-items: baseline; }
+    .offer__list li:last-child { border-bottom: 0; }
+    .offer__list .num { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; color: var(--insane-pomelo); }
+    .offer__list h4 { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-transform: lowercase; margin: 0 0 4px; }
+    .offer__list p { font-size: 14px; line-height: 1.45; color: var(--insane-graphite); margin: 0; }
+
+    /* Counter strip */
+    .counter { background: var(--insane-pomelo); padding: 56px 32px; border-top: 1.5px solid var(--insane-black); border-bottom: 1.5px solid var(--insane-black); }
+    .counter__inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; align-items: end; }
+    .counter__big { font-family: var(--font-display); font-weight: 800; font-size: clamp(80px, 12vw, 160px); line-height: 0.9; letter-spacing: -0.04em; color: var(--insane-black); margin: 0; }
+    .counter__cell h4 { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 6px; }
+    .counter__cell p { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; text-transform: lowercase; margin: 0; }
+
+    /* Final CTA */
+    .final { padding: 120px 32px; text-align: center; background: var(--insane-paper); }
+    .final h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 10vw, 144px); line-height: 0.92; letter-spacing: -0.04em; text-transform: lowercase; margin: 0 auto 24px; max-width: 1100px; }
+    .final h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .final p { max-width: 560px; margin: 0 auto 32px; font-size: 18px; line-height: 1.5; color: var(--insane-graphite); }
+    .final p em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--insane-black); }
+    .final--cta { background: var(--insane-black); color: var(--insane-paper); }
+    .final--cta h2 { color: var(--insane-paper); }
+    .final--cta h2 em { color: var(--insane-pomelo); }
+    .final--cta p { color: var(--insane-paper); opacity: 0.78; }
+    .final--cta p em { color: var(--insane-pomelo); opacity: 1; }
+    .final__sub { font-family: var(--font-sans) !important; font-size: 12px !important; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6 !important; margin: 24px auto 0 !important; }
+    .btn--xl { padding: 22px 36px; font-size: 18px; }
+    .btn--xl .arrow { display: inline-block; transition: transform 200ms ease; margin-left: 6px; }
+    .btn--xl:hover .arrow { transform: translateX(4px); }
+
+    /* Newsletter section removed per feedback */
+
+    /* Footer */
+    .footer { background: var(--insane-black); color: var(--insane-paper); padding: 48px 32px; }
+    .footer__inner { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+    .footer__inner a { color: inherit; text-decoration: none; }
+    .footer__inner a:hover { color: var(--insane-pomelo); }
+
+    @media (max-width: 880px) {
+      .hero__bottom, .pillars__grid, .manifesto__cols, .cafe__inner, .offer__inner, .counter__inner { grid-template-columns: 1fr; }
+      .pillar { border-right: 0 !important; }
+    }
+  </style>
+</head>
+<body data-screen-label="manifesto-led">
+
+  <header class="nav">
+    <span class="nav__logo">insane <span>(social sports club)</span></span>
+    <span class="nav__counter"><span class="dot"></span><span id="counter-nav">—</span> on the waitlist · <b id="counter-spots">—</b> founding spots</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero__top">
+      <span class="eyebrow eyebrow--pomelo">[ madrid · soft launch q4 2026 ]</span>
+      <span class="eyebrow eyebrow--paper">a social wellness sports club + cafe</span>
+    </div>
+    <h1 class="hero__title">a place<br/>to <em>actually</em><br/>show up.</h1>
+    <div class="hero__bottom">
+      <p class="hero__lede">A members club where movement, recovery and food sit in the same room. Yoga, gym, contrast therapy and a cafe built around nutrition and natural wine. One address. One membership. Madrid, end of 2026.</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="offer.html">join the founders →</a>
+        <a class="btn btn--ghost-light" href="#what">what's inside ↓</a>
+      </div>
+    </div>
+    <img class="hero__symbol" src="../assets/symbol-prohibido.svg" alt=""/>
+    <img class="hero__cursor" id="hero-cursor" src="../assets/symbol-prohibido.svg" alt="" aria-hidden="true"/>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee__track">
+      <span>movement</span><em>·</em><span>recovery</span><em>·</em><span>nourishment</span><em>·</em><span>community</span><em>·</em>
+      <span>movement</span><em>·</em><span>recovery</span><em>·</em><span>nourishment</span><em>·</em><span>community</span><em>·</em>
+    </div>
+  </div>
+
+  <section class="manifesto">
+    <div>
+      <span class="eyebrow">[ the idea ]</span>
+      <h2 class="manifesto__title">wellness, but <em>actually</em> social.</h2>
+      <div class="manifesto__cols">
+        <p>Most studios sell single-use rooms — yoga in one place, gym in another, sauna somewhere else, a salad you eat alone in the car. We think that's a bad way to live.</p>
+        <p>insane brings movement, recovery, and good food into one building, on one membership. The cafe is where the day starts and ends. The club is what happens in between.</p>
+        <p>We're built for a city that wants to take care of itself without taking itself too seriously. Members above subscribers. Hospitality above amenities.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="what">
+    <div class="pillars__head">
+      <span class="eyebrow">[ what's inside ]</span>
+      <h2 class="h-display">four rooms,<br/><em>one membership.</em></h2>
+      <p class="lede">Each pillar is run by a dedicated lead. The space is designed so members can drift between them in the same visit — a class, a steam, a coffee, a conversation.</p>
+    </div>
+    <div class="pillars__grid" id="pillars-grid">
+      <article class="pillar pillar--paper" data-pillar="yoga" data-reveal>
+        <span class="pillar__open">open <span class="arr">↗</span></span>
+        <span class="eyebrow">[ 01 / yoga ]</span>
+        <h3 class="pillar__title">breath,<br/>then weight.</h3>
+        <p class="pillar__body">Daily mat practice. Vinyasa, yin, restorative, and one weekly silent flow. Capped at 30 mats per class.</p>
+        <img class="pillar__illo" src="../assets/illustration-1.svg" alt=""/>
+        <template class="pillar__detail-tpl">
+          <div>
+            <span class="eyebrow">[ 01 / yoga ]</span>
+            <h2>breath,<br/>then <em>weight.</em></h2>
+            <p class="lede">A daily mat practice for people who need stretch as much as they need strength. Four lineages on rotation. One silent flow on Sundays. Capped intentionally — every mat sees the teacher.</p>
+            <dl>
+              <div><dt>vinyasa</dt><dd>Mon / Wed / Fri · 07:00, 12:30, 19:00</dd></div>
+              <div><dt>yin</dt><dd>Tue / Thu · 08:00, 20:00</dd></div>
+              <div><dt>restorative</dt><dd>Wed · 21:00</dd></div>
+              <div><dt>silent flow</dt><dd>Sun · 09:30 — 90 min, no talking, no music</dd></div>
+            </dl>
+          </div>
+          <div class="pillar-meta">
+            <div class="pillar-meta__row"><b>16</b><span>mats per class</span></div>
+            <div class="pillar-meta__row"><b>22</b><span>classes per week</span></div>
+            <div class="pillar-meta__row"><b>4</b><span>lineages on rotation</span></div>
+            <div class="pillar-meta__row"><b>1</b><span>silent flow, weekly</span></div>
+          </div>
+        </template>
+      </article>
+      <article class="pillar pillar--pomelo" data-pillar="gym" data-reveal>
+        <span class="pillar__open">open <span class="arr">↗</span></span>
+        <span class="eyebrow">[ 02 / gym ]</span>
+        <h3 class="pillar__title">strength,<br/>without mirrors.</h3>
+        <p class="pillar__body">A coached strength floor. Compound lifts, kettlebells, conditioning. Programming, not just access.</p>
+        <img class="pillar__illo" src="../assets/illustration-5.svg" alt=""/>
+        <template class="pillar__detail-tpl">
+          <div>
+            <span class="eyebrow">[ 02 / gym ]</span>
+            <h2>strength,<br/><em>without</em> mirrors.</h2>
+            <p class="lede">A coached strength floor — not an access pass. Programming runs on six-week blocks. Compound lifts at the back, kettlebells in the middle, conditioning rig up front. Coaches on the floor, every session, no exceptions.</p>
+            <dl>
+              <div><dt>strength</dt><dd>Mon / Wed / Fri · barbell + accessory, 60 min</dd></div>
+              <div><dt>conditioning</dt><dd>Tue / Thu · intervals + carries, 45 min</dd></div>
+              <div><dt>open floor</dt><dd>Daily 06:00 — 22:00, coach on call</dd></div>
+              <div><dt>1:1 review</dt><dd>monthly check-in with your lead, included</dd></div>
+            </dl>
+          </div>
+          <div class="pillar-meta">
+            <div class="pillar-meta__row"><b>6 wk</b><span>programming blocks</span></div>
+            <div class="pillar-meta__row"><b>3</b><span>coaches on the floor</span></div>
+            <div class="pillar-meta__row"><b>0</b><span>mirrors</span></div>
+            <div class="pillar-meta__row"><b>1×/mo</b><span>1:1 review with lead</span></div>
+          </div>
+        </template>
+      </article>
+      <article class="pillar pillar--black" data-pillar="contrast" data-reveal>
+        <span class="pillar__open">open <span class="arr">↗</span></span>
+        <span class="eyebrow eyebrow--pomelo">[ 03 / contrast ]</span>
+        <h3 class="pillar__title">hot,<br/>then colder.</h3>
+        <p class="pillar__body" style="color: rgb(255, 255, 255)">90°c finnish sauna into a 4°c plunge. A 12-minute protocol, every day, included with membership.</p>
+        <img class="pillar__illo" src="../assets/illustration-3.svg" alt=""/>
+        <template class="pillar__detail-tpl">
+          <div>
+            <span class="eyebrow eyebrow--pomelo">[ 03 / contrast ]</span>
+            <h2>hot,<br/>then <em>colder.</em></h2>
+            <p class="lede">A 12-minute daily protocol. The sauna runs hot and dry. The plunge runs cold and bright. The walk between them is the part most people forget. No booking, no upcharge, included with every membership.</p>
+            <dl>
+              <div><dt>20:00</dt><dd>finnish sauna · 90°c · low light</dd></div>
+              <div><dt>01:00</dt><dd>walk to the plunge · don't think</dd></div>
+              <div><dt>37:00</dt><dd>plunge · 4°c · breathe through the nose</dd></div>
+              <div><dt>03:00</dt><dd>repeat · then sit in silence</dd></div>
+            </dl>
+          </div>
+          <div class="pillar-meta">
+            <div class="pillar-meta__row"><b>90°c</b><span>sauna · finnish dry</span></div>
+            <div class="pillar-meta__row"><b>4°c</b><span>plunge · daily refilled</span></div>
+            <div class="pillar-meta__row"><b>12 min</b><span>full protocol</span></div>
+            <div class="pillar-meta__row"><b>∞</b><span>visits, included</span></div>
+          </div>
+        </template>
+      </article>
+      <article class="pillar pillar--mandarina" data-pillar="cafe" data-reveal>
+        <span class="pillar__open">open <span class="arr">↗</span></span>
+        <span class="eyebrow">[ 04 / cafe ]</span>
+        <h3 class="pillar__title">food &amp; wine,<br/>not a juice bar.</h3>
+        <p class="pillar__body">A real cafe. Nutrition-led plates, a tight natural-wine list, espresso done properly. Open to non-members until 11.</p>
+        <img class="pillar__illo" src="../assets/illustration-7.svg" alt=""/>
+        <template class="pillar__detail-tpl">
+          <div>
+            <span class="eyebrow">[ 04 / cafe ]</span>
+            <h2>food &amp; wine,<br/><em>not</em> a juice bar.</h2>
+            <p class="lede">A real cafe. Built around protein, vegetables, fermentation, and a chef who actually likes eating. After 18:00 the natural-wine list opens. Members eat first. The rest of Madrid is welcome before lunch.</p>
+            <dl>
+              <div><dt>menu</dt><dd>tight, seasonal, vegetable-led, always cooked</dd></div>
+              <div><dt>wine</dt><dd>~30 references · low-intervention · iberian</dd></div>
+              <div><dt>coffee</dt><dd>single origin · pulled, not pushed</dd></div>
+              <div><dt>hours</dt><dd>daily 07:00 — 23:30 · members priority after 18:00</dd></div>
+            </dl>
+          </div>
+          <div class="pillar-meta">
+            <div class="pillar-meta__row"><b>~30</b><span>natural-wine references</span></div>
+            <div class="pillar-meta__row"><b>3</b><span>plates per service · seasonal</span></div>
+            <div class="pillar-meta__row"><b>07:00</b><span>cafe opens · open to all</span></div>
+            <div class="pillar-meta__row"><b>18:00</b><span>members priority begins</span></div>
+          </div>
+        </template>
+      </article>
+    </div>
+
+    <!-- Open-pillar stage. Created on demand by JS. -->
+    <div class="pillar-stage" id="pillar-stage" aria-hidden="true">
+      <div class="pillar-scrim" data-pillar-close></div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       Contrast therapy — scroll-driven gauge.
+       Editorial, not gimmicky: one number, one line, one color.
+       The section background interpolates paper → black as you
+       scroll; a thin pomelo line on the right edge climbs from 4°
+       to 90°, with the temperature reading following.
+       =========================================================== -->
+  <style>
+    .contrast {
+      --t: 0;                    /* 0 = cold (top), 1 = hot (bottom) */
+      --bg: #f6f4ef;             /* paper, lerps to black */
+      --fg: #18130d;             /* ink,   lerps to paper */
+      --muted: #7a7368;
+      background: var(--bg);
+      color: var(--fg);
+      position: relative;
+      padding: 160px 32px 200px;
+      overflow: hidden;
+      transition: background 200ms linear, color 320ms linear;
+    }
+    .contrast__inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .contrast__inner { grid-template-columns: 1fr; gap: 48px; } }
+
+    .contrast__eyebrow {
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.2em;
+      text-transform: uppercase; font-weight: 500; color: var(--insane-pomelo);
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .contrast__eyebrow .rule { width: 28px; height: 1px; background: var(--insane-pomelo); display: inline-block; }
+
+    .contrast__title {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(56px, 8vw, 112px); line-height: 0.92;
+      letter-spacing: -0.04em; text-transform: lowercase;
+      margin: 18px 0 0;
+    }
+    .contrast__title em {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      color: var(--insane-pomelo); letter-spacing: 0;
+    }
+
+    .contrast__body {
+      font-family: var(--font-sans); font-size: 17px; line-height: 1.55;
+      max-width: 50ch; margin: 28px 0 0; color: var(--fg); opacity: 0.85;
+    }
+
+    .contrast__steps {
+      display: flex; flex-direction: column; gap: 0;
+      margin-top: 56px;
+      border-top: 1px solid currentColor;
+    }
+    .contrast__step {
+      display: grid; grid-template-columns: 80px 1fr auto; gap: 24px;
+      align-items: baseline; padding: 18px 0;
+      border-bottom: 1px solid currentColor;
+    }
+    .contrast__step b {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 22px; letter-spacing: -0.02em;
+      color: var(--insane-pomelo);
+    }
+    .contrast__step span {
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.4;
+      opacity: 0.9;
+    }
+    .contrast__step small {
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em;
+      text-transform: uppercase; opacity: 0.65;
+    }
+
+    /* The number — huge, editorial, lockup.
+       Sticky so the readout follows the eye while scrolling through
+       the section, instead of being pinned to the top. */
+    .contrast__readout {
+      display: flex; flex-direction: column; gap: 20px;
+      padding-top: 8px;
+      position: sticky; top: 18vh; align-self: start;
+    }
+    @media (max-width: 880px) {
+      .contrast__readout { position: sticky; top: 12vh; }
+    }
+    .contrast__num {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(140px, 22vw, 280px); line-height: 0.85;
+      letter-spacing: -0.06em; color: var(--insane-pomelo);
+      display: flex; align-items: flex-start; gap: 8px;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      isolation: isolate;
+    }
+    /* Liquid + shimmer state machine for the number readout.
+       --liquid: 0 (none) -> 1 (full water rise / heat-shimmer)
+       --thermal: -1 (cold) -> 1 (hot); cold raises a water level inside
+       the digit, hot warps it with feTurbulence. Both effects animate
+       only the number itself; everything else stays crisp. */
+    .contrast__num {
+      --liquid: 0;
+      --thermal: -1;
+    }
+    .contrast__num #contrast-num {
+      position: relative; display: inline-block;
+      /* Heat shimmer applied via SVG filter; intensity ramps with --liquid
+         when --thermal is positive. */
+      filter: url(#heat-shimmer);
+    }
+    /* Cold: a translucent pomelo water column that rises behind the digit
+       and is clipped to its glyph silhouette via background-clip:text on
+       a stacked pseudo-layer. We can't clip arbitrary backgrounds to text
+       on a child element, so the water layer is a sibling overlay using
+       its own background-clip:text duplicate of the number text. */
+    .contrast__num__water {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      font-family: inherit; font-weight: inherit; font-size: inherit;
+      line-height: inherit; letter-spacing: inherit;
+      color: transparent;
+      -webkit-background-clip: text; background-clip: text;
+      background-repeat: no-repeat;
+      /* Pomelo water on a graphite base. The base color matches the
+         number color so when --liquid is 0, it's a no-op. */
+      background-image:
+        linear-gradient(180deg, rgba(255, 73, 33, 0.0) 0%, rgba(255, 73, 33, 0.0) calc(100% - var(--water-h, 0%)),
+                                rgba(255, 165, 130, 0.95) calc(100% - var(--water-h, 0%) - 1.5%),
+                                rgba(255, 73, 33, 1) calc(100% - var(--water-h, 0%) + 1%),
+                                rgba(220, 50, 10, 1) 100%);
+      background-size: 100% 100%;
+      filter: url(#water-ripple);
+      opacity: calc( (1 - clamp(0, (var(--thermal) + 1), 2) / 2) * var(--liquid) );
+      transition: opacity 200ms linear;
+      mix-blend-mode: normal;
+    }
+    /* Hot: a faint heat-haze layer that scales the number subtly with
+       a turbulence-displaced shimmer. The text itself uses #heat-shimmer;
+       this layer adds an upward heat ribbon behind it. */
+    .contrast__num__heat {
+      position: absolute; left: 0; right: 0; bottom: -8%;
+      height: 80%; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(255, 100, 50, 0.18), transparent 60%);
+      filter: url(#heat-haze);
+      opacity: calc( clamp(0, var(--thermal), 1) * var(--liquid) * 0.9 );
+      transition: opacity 200ms linear;
+      z-index: -1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .contrast__num #contrast-num { filter: none; }
+      .contrast__num__water { filter: none; }
+      .contrast__num__heat { display: none; }
+    }
+    .contrast__num .deg {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      font-size: 0.32em; letter-spacing: 0; color: var(--fg); opacity: 0.7;
+      margin-top: 0.18em; line-height: 1;
+    }
+    .contrast__phase {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 28px; letter-spacing: -0.02em; text-transform: lowercase;
+      margin: 0;
+    }
+    .contrast__phase em {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      color: var(--insane-pomelo); letter-spacing: 0;
+    }
+    .contrast__hint {
+      font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.06em;
+      opacity: 0.6; margin: 0;
+    }
+
+    /* The thin line on the right edge of the viewport.
+       Fixed-position so it tracks scroll as the section passes through. */
+    .contrast__rail {
+      position: fixed; top: 14vh; bottom: 14vh; right: 22px;
+      width: 1px; background: currentColor; opacity: 0;
+      pointer-events: none; z-index: 5;
+      transition: opacity 200ms linear;
+    }
+    .contrast__rail.on { opacity: 0.18; }
+    .contrast__rail::after {
+      content: ""; position: absolute; left: -1px; right: -1px;
+      bottom: 0; top: calc((1 - var(--t)) * 100%);
+      background: var(--insane-pomelo);
+      transition: top 120ms linear;
+    }
+    .contrast__rail__tick {
+      position: absolute; right: 10px; top: calc((1 - var(--t)) * 100% - 8px);
+      transform: translateY(0);
+      font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--insane-pomelo);
+      white-space: nowrap; opacity: 0;
+      transition: top 120ms linear, opacity 200ms linear;
+    }
+    .contrast__rail.on .contrast__rail__tick { opacity: 1; }
+    .contrast__rail__tick b {
+      font-family: var(--font-display); font-weight: 800; font-size: 13px;
+      letter-spacing: -0.01em; text-transform: none;
+      margin-right: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .contrast { transition: none; }
+      .contrast__rail::after, .contrast__rail__tick { transition: none; }
+    }
+  </style>
+
+  <!-- SVG filter defs for the contrast readout (water ripple + heat shimmer).
+       Kept inline so they're available the moment the number paints. -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <!-- Water ripple: turbulence + displacement, animated baseFrequency for slow drift. -->
+      <filter id="water-ripple" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.04" numOctaves="2" seed="3" result="noise">
+          <animate attributeName="baseFrequency" dur="9s" values="0.014 0.04;0.018 0.05;0.014 0.04" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- Heat shimmer applied to the number itself; very low scale so legibility holds. -->
+      <filter id="heat-shimmer" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="1" seed="7" result="shimmer">
+          <animate attributeName="baseFrequency" dur="4.5s" values="0.012 0.018;0.018 0.028;0.012 0.018" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="shimmer" scale="0" id="heat-shimmer-disp" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- Heat haze ribbon behind the digit. -->
+      <filter id="heat-haze" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="5" result="haze">
+          <animate attributeName="baseFrequency" dur="6s" values="0.02 0.03;0.03 0.05;0.02 0.03" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="haze" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="6"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <section class="contrast" id="contrast">
+    <div class="contrast__inner">
+      <div>
+        <span class="contrast__eyebrow"><span class="rule"></span>[ 03 · contrast therapy ]</span>
+        <h2 class="contrast__title">hot,<br/>then <em>colder.</em></h2>
+        <p class="contrast__body">A 60-minute daily protocol. Finnish sauna into a plunge pool. The body learns the difference between effort and recovery. Included with every membership; no booking, no upcharge, no theatrics.</p>
+
+        <div class="contrast__steps">
+          <div class="contrast__step"><b>20:00</b><span>finnish sauna at 90°c. dry heat, low light.</span><small>[ heat ]</small></div>
+          <div class="contrast__step"><b>01:00</b><span>walk to the plunge. don't think about it.</span><small>[ transit ]</small></div>
+          <div class="contrast__step"><b>37:00</b><span>plunge at 4°c. breathe through the nose.</span><small>[ cold ]</small></div>
+          <div class="contrast__step"><b>03:00</b><span>repeat. then sit in silence for the last two.</span><small>[ rest ]</small></div>
+        </div>
+      </div>
+
+      <div class="contrast__readout">
+        <div class="contrast__num" id="contrast-num-wrap">
+          <span id="contrast-num">4</span><span class="deg">°c</span>
+          <span class="contrast__num__water" id="contrast-num-water" aria-hidden="true">4</span>
+          <span class="contrast__num__heat" aria-hidden="true"></span>
+        </div>
+        <h3 class="contrast__phase" id="contrast-phase">cold <em>plunge</em></h3>
+      </div>
+    </div>
+
+    <!-- The right-edge rail. Fixed-position so it travels with the viewport. -->
+    <div class="contrast__rail" id="contrast-rail" aria-hidden="true">
+      <span class="contrast__rail__tick" id="contrast-tick"><b>4°</b>cold</span>
+    </div>
+  </section>
+
+  <script>
+    /* ===========================================================
+       Contrast gauge — scroll-driven.
+       t = 0 at section top hitting viewport mid; t = 1 at section
+       bottom leaving viewport mid. Linear in the middle, eased at
+       the edges so the number doesn't twitch on entry/exit.
+       =========================================================== */
+    (function () {
+      const sec = document.getElementById('contrast');
+      const rail = document.getElementById('contrast-rail');
+      const tick = document.getElementById('contrast-tick');
+      const numEl = document.getElementById('contrast-num');
+      const numWrap = document.getElementById('contrast-num-wrap');
+      const numWater = document.getElementById('contrast-num-water');
+      const heatDisp = document.getElementById('heat-shimmer-disp');
+      const phaseEl = document.getElementById('contrast-phase');
+      if (!sec) return;
+
+      // Reduced-motion users get a static crossfade, no liquid/shimmer drive.
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // --liquid is gated by a one-time IntersectionObserver: 0 until the
+      // section first enters the viewport, 1 thereafter. Lets the effect
+      // 'arm' on arrival rather than animating below the fold.
+      let revealed = false;
+      const armReveal = () => {
+        if (revealed) return;
+        revealed = true;
+        numWrap && numWrap.style.setProperty('--reveal', '1');
+        // Force a frame so the new revealed=true state propagates to --liquid
+        // before the user scrolls again — otherwise the water effect waits
+        // one tick after the section enters the viewport.
+        if (typeof update === 'function') update();
+      };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { armReveal(); io.disconnect(); break; }
+          }
+        }, { threshold: 0.25 });
+        io.observe(sec);
+      } else {
+        armReveal();
+      }
+
+      // Lerp helpers.
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      // Paper #f6f4ef → black #18130d. Ink #18130d → paper #f6f4ef.
+      const BG_COLD = [246, 244, 239], BG_HOT = [24, 19, 13];
+      const FG_COLD = [24, 19, 13],    FG_HOT = [246, 244, 239];
+      const rgb = (a, b, t) => `rgb(${Math.round(lerp(a[0], b[0], t))}, ${Math.round(lerp(a[1], b[1], t))}, ${Math.round(lerp(a[2], b[2], t))})`;
+
+      function update() {
+        const r = sec.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // Active range: from top entering 70% of viewport, to bottom leaving 30%.
+        const total = r.height + vh * 0.4;
+        const passed = (vh * 0.7 - r.top);
+        const raw = clamp(passed / total, 0, 1);
+        const t = ease(raw);
+
+        sec.style.setProperty('--t', t.toFixed(3));
+        sec.style.setProperty('--bg', rgb(BG_COLD, BG_HOT, t));
+        // Foreground: snap at the midpoint so text never crosses
+        // through gray while the background lerps through it.
+        sec.style.setProperty('--fg', t < 0.5 ? 'rgb(24,19,13)' : 'rgb(246,244,239)');
+        rail.style.setProperty('--t', t.toFixed(3));
+
+        // Temperature: 4° → 90°. Round to whole degrees for editorial calm.
+        const temp = Math.round(lerp(4, 90, t));
+        numEl.textContent = temp;
+        if (numWater) numWater.textContent = temp;
+        tick.innerHTML = '<b>' + temp + '°</b>' + (t < 0.5 ? 'cold' : 'hot');
+
+        // Liquid/thermal drive on the readout.
+        // Thermal: -1 fully cold, +1 fully hot, 0 in the dead zone (t≈0.5).
+        // Cold half raises water; hot half ramps shimmer + heat haze.
+        const thermal = (t - 0.5) * 2;          // -1 → +1
+        // Water level: held at full height across the cold half of the
+        // scroll, then ramped down through the dead zone instead of
+        // peaking only at t≈0. Flat-top curve so the effect is visible
+        // for most of the cold phase, not just the extreme.
+        // Cold plateau: t in [0, 0.40]   → 100% (60% of digit height)
+        // Ramp:        t in [0.40, 0.55] → 100% → 0
+        // Hot side:    t > 0.55          → 0
+        let waterFrac;
+        if (t <= 0.40)      waterFrac = 1;
+        else if (t >= 0.55) waterFrac = 0;
+        else { const u = (0.55 - t) / 0.15; waterFrac = u * u * (3 - 2 * u); }
+        const waterH = waterFrac * 60;
+        // Hot side held in a similar plateau so the heat shimmer is also
+        // visible for longer, not just at t≈1.
+        let hotness;
+        if (t >= 0.60)      hotness = 1;
+        else if (t <= 0.45) hotness = 0;
+        else { const u = (t - 0.45) / 0.15; hotness = u * u * (3 - 2 * u); }
+        // Liquid intensity respects the reveal gate.
+        const liquid = revealed ? 1 : 0;
+
+        if (numWrap) {
+          numWrap.style.setProperty('--liquid', liquid.toFixed(3));
+          numWrap.style.setProperty('--thermal', thermal.toFixed(3));
+          numWrap.style.setProperty('--water-h', waterH.toFixed(1) + '%');
+        }
+        // Shimmer scale ramps up with hotness; capped low so the digit
+        // stays readable. Reduced-motion path leaves it at 0.
+        if (heatDisp) {
+          const shimmerScale = reduceMotion ? 0 : (hotness * 4.5);
+          heatDisp.setAttribute('scale', shimmerScale.toFixed(2));
+        }
+
+        // Phase copy follows the temperature, in three stops.
+        let phase;
+        if (t < 0.33)      phase = 'cold <em>plunge</em>';
+        else if (t < 0.66) phase = 'the <em>walk</em> between';
+        else               phase = 'finnish <em>sauna</em>';
+        if (phaseEl.dataset.p !== phase) {
+          phaseEl.innerHTML = phase;
+          phaseEl.dataset.p = phase;
+        }
+
+        // Show the rail only while the section is in the viewport.
+        const inView = r.bottom > 0 && r.top < vh;
+        rail.classList.toggle('on', inView);
+      }
+
+      let raf = null;
+      function onScroll() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = null; update(); });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+    })();
+  </script>
+
+  <section class="cafe">
+    <div class="cafe__inner">
+      <div class="cafe__copy">
+        <span class="eyebrow eyebrow--pomelo">[ the cafe ]</span>
+        <h2 class="h-display">nutrition,<br/><em>natural wine,</em><br/>no preaching.</h2>
+        <p style="color: rgb(255, 255, 255)">The cafe is the heart of the club. A short, seasonal menu built around protein, vegetables and fermentation — designed by a chef who actually likes eating. After 18:00 the natural-wine list opens. Members eat first; the rest of the city is welcome before lunch.</p>
+        <div class="cafe__pillars">
+          <div><h4>menu</h4><p style="color: rgb(255, 255, 255)">Tight, seasonal, mostly vegetable, always cooked.</p></div>
+          <div><h4>wine</h4><p style="color: rgb(255, 255, 255)">~30 references, low-intervention, small Iberian producers.</p></div>
+          <div><h4>open</h4><p style="color: rgb(255, 255, 255)">Daily 07:00 — 23:30. Members priority after 18:00.</p></div>
+        </div>
+      </div>
+      <div class="cafe__art">
+        <div class="cafe__plate" id="cafe-plate">
+          <img class="cafe__egg" id="cafe-egg" src="../assets/illustration-3.svg" alt=""/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final final--cta">
+    <span class="eyebrow eyebrow--pomelo">[ founding members ]</span>
+    <h2 style="margin-top:14px">first <em>100</em> in,<br/>different forever.</h2>
+    <p>Founding membership is offered to the first 100 people on the waitlist, in order. Founding rate locked for life, name on the wall, two guest passes a month, forever. <em>The signup, the offer, the wall — all live on the offer page.</em></p>
+    <a class="btn btn--primary btn--xl" href="offer.html">join the founders <span class="arrow">→</span></a>
+    <p class="final__sub">~60 seconds · no payment yet · no spam</p>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>insane · madrid · 2026</span>
+      <span><a href="offer.html"></a></span>
+      <span>hola@insaneproject.com</span>
+    </div>
+  </footer>
+
+  <!-- Tweaks panel -->
+  <script>
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "illustration": 4,
+      "plateShape": "circle",
+      "plateColor": "graphite",
+      "eggTint": "paper",
+      "eggScale": 1.1,
+      "hoverAnim": true
+    }/*EDITMODE-END*/;
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel">
+    const { useEffect } = React;
+    const tweakRoot = document.createElement('div');
+    document.body.appendChild(tweakRoot);
+
+    const PLATE_BG = {
+      graphite: 'var(--insane-graphite)',
+      black:    '#0b0a09',
+      pomelo:   'var(--insane-pomelo)',
+      paper:    'var(--insane-paper)',
+      none:     'transparent'
+    };
+    const SHAPE_RADIUS = { circle: '999px', squircle: '32px', square: '0px', none: '0px' };
+    const TINT_FILTER = {
+      paper:   'brightness(0) invert(1)',
+      black:   'none',
+      pomelo:  'brightness(0) saturate(100%) invert(36%) sepia(96%) saturate(3500%) hue-rotate(2deg) brightness(101%) contrast(101%)'
+    };
+
+    function applyManifestoTweaks(t) {
+      const egg = document.getElementById('cafe-egg');
+      const plate = document.getElementById('cafe-plate');
+      if (!egg || !plate) return;
+
+      egg.src = '../assets/illustration-' + t.illustration + '.svg';
+      egg.style.setProperty('--art-egg-filter', TINT_FILTER[t.eggTint] || TINT_FILTER.paper);
+      egg.style.setProperty('--art-egg-scale', String(t.eggScale));
+      egg.style.animationPlayState = t.hoverAnim ? 'running' : 'paused';
+
+      const isNone = t.plateShape === 'none';
+      plate.classList.toggle('cafe__plate--none', isNone);
+      plate.style.setProperty('--art-plate-bg', isNone ? 'transparent' : (PLATE_BG[t.plateColor] || PLATE_BG.graphite));
+      plate.style.setProperty('--art-plate-radius', SHAPE_RADIUS[t.plateShape] || SHAPE_RADIUS.circle);
+      plate.style.setProperty('--art-plate-size', isNone ? '92%' : '78%');
+    }
+
+    function ManifestoTweakPanel() {
+      const [t, setTweak] = window.useTweaks(TWEAK_DEFAULTS);
+      useEffect(() => { applyManifestoTweaks(t); }, [t]);
+      const TP = window.TweaksPanel, S = window.TweakSection;
+      const Sl = window.TweakSlider, Tg = window.TweakToggle;
+      const Sel = window.TweakSelect, Rd = window.TweakRadio;
+
+      const illOpts = [1,2,3,4,5,6,7,8,9].map(n => ({
+        value: n,
+        label: n === 3 ? '3 · cosmic egg' : 'illustration ' + n
+      }));
+
+      return (
+        <TP title="Tweaks">
+          <S label="Cafe illustration">
+            <Sel label="Source" value={t.illustration} options={illOpts}
+                 onChange={(v) => setTweak('illustration', Number(v))} />
+            <Rd  label="Tint" value={t.eggTint}
+                 options={['paper','pomelo','black']}
+                 onChange={(v) => setTweak('eggTint', v)} />
+            <Sl  label="Scale" value={t.eggScale} min={0.6} max={1.4} step={0.05}
+                 onChange={(v) => setTweak('eggScale', v)} />
+            <Tg  label="Hover animation" value={t.hoverAnim}
+                 onChange={(v) => setTweak('hoverAnim', v)} />
+          </S>
+          <S label="Backdrop">
+            <Rd label="Shape" value={t.plateShape}
+                options={['circle','squircle','square','none']}
+                onChange={(v) => setTweak('plateShape', v)} />
+            <Rd label="Color" value={t.plateColor}
+                options={['graphite','black','pomelo','paper']}
+                onChange={(v) => setTweak('plateColor', v)} />
+          </S>
+        </TP>
+      );
+    }
+
+    ReactDOM.createRoot(tweakRoot).render(<ManifestoTweakPanel />);
+  </script>
+
+  <script>
+    /* Cursor-trailing prohibido — hero only.
+       Eased lerp so the mark drifts behind the pointer (~200ms feel).
+       Tracks pointermove inside .hero; pauses when the pointer leaves. */
+    (function () {
+      const hero = document.querySelector('.hero');
+      const mark = document.getElementById('hero-cursor');
+      if (!hero || !mark) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (matchMedia('(hover: none)').matches) return;
+
+      let tx = -100, ty = -100;   // target (cursor)
+      let cx = -100, cy = -100;   // current (mark)
+      let active = false;
+      let raf = null;
+
+      // Lerp factor tuned to feel like ~200ms easing at 60fps.
+      // 1 - exp(-dt / tau); with dt=16ms, tau=110ms → ~0.135 per frame.
+      const FACTOR = 0.135;
+
+      function tick() {
+        cx += (tx - cx) * FACTOR;
+        cy += (ty - cy) * FACTOR;
+        mark.style.transform =
+          'translate3d(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px, 0) translate(-50%, -50%)';
+        // Stop the loop once the mark has settled and the cursor's away.
+        const settled = Math.abs(tx - cx) < 0.4 && Math.abs(ty - cy) < 0.4;
+        if (active || !settled) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          raf = null;
+        }
+      }
+
+      function ensureLoop() {
+        if (raf == null) raf = requestAnimationFrame(tick);
+      }
+
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        tx = e.clientX - r.left;
+        ty = e.clientY - r.top;
+        if (!active) {
+          // First entry: warp the mark close to the cursor so it doesn't
+          // sail across the section from its parking spot.
+          if (cx < 0) { cx = tx - 40; cy = ty - 20; }
+          active = true;
+          hero.classList.add('is-cursor-on');
+        }
+        ensureLoop();
+      }, { passive: true });
+
+      hero.addEventListener('pointerleave', () => {
+        active = false;
+        hero.classList.remove('is-cursor-on');
+      });
+    })();
+  </script>
+
+  <script>
+    /* Pillars: reveal-on-scroll + open-into-fullbleed.
+       FLIP-style: clone the card to a fixed twin, animate width/height/transform
+       from the source rect to the viewport. Original card stays in flow so the
+       page doesn't reflow under us. */
+    (function () {
+      const grid = document.getElementById('pillars-grid');
+      const stage = document.getElementById('pillar-stage');
+      if (!grid || !stage) return;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Reveal-on-scroll. Stagger by visual order via transition-delay.
+      const cards = [...grid.querySelectorAll('[data-reveal]')];
+      cards.forEach((c, i) => { c.style.transitionDelay = (i * 90) + 'ms'; });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.setAttribute('data-reveal', 'in');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.18 });
+        cards.forEach((c) => io.observe(c));
+      } else {
+        cards.forEach((c) => c.setAttribute('data-reveal', 'in'));
+      }
+
+      // Open + close mechanics.
+      let openCard = null;
+      let clone = null;
+
+      function pickAccentColor(card) {
+        // Match the fullbleed background to the card class so the open
+        // state inherits the card's identity.
+        const cs = getComputedStyle(card);
+        return { bg: cs.backgroundColor, color: cs.color };
+      }
+
+      function open(card) {
+        if (openCard) return;
+        openCard = card;
+
+        const tpl = card.querySelector('.pillar__detail-tpl');
+        const rect = card.getBoundingClientRect();
+        const accent = pickAccentColor(card);
+
+        // Build the clone.
+        clone = document.createElement('div');
+        clone.className = 'pillar-clone';
+        clone.style.background = accent.bg;
+        clone.style.color = accent.color;
+        clone.style.transform = 'translate(' + rect.left + 'px,' + rect.top + 'px)';
+        clone.style.width = rect.width + 'px';
+        clone.style.height = rect.height + 'px';
+
+        // Card-state body (mirror of source content) — fades out.
+        const cardCopy = document.createElement('div');
+        cardCopy.className = 'pillar-clone__card';
+        // Snapshot the visible card content (eyebrow, title, body, illo).
+        const eyebrow = card.querySelector(':scope > .eyebrow');
+        const title = card.querySelector(':scope > .pillar__title');
+        const body = card.querySelector(':scope > .pillar__body');
+        const illo = card.querySelector(':scope > .pillar__illo');
+        if (eyebrow) cardCopy.appendChild(eyebrow.cloneNode(true));
+        if (title) cardCopy.appendChild(title.cloneNode(true));
+        if (body) cardCopy.appendChild(body.cloneNode(true));
+        if (illo) {
+          const ic = illo.cloneNode(true);
+          ic.style.position = 'absolute';
+          ic.style.right = '-16px'; ic.style.bottom = '-16px';
+          ic.style.width = '160px';
+          cardCopy.appendChild(ic);
+        }
+
+        // Detail panel.
+        const detail = document.createElement('div');
+        detail.className = 'pillar-clone__detail';
+        if (tpl) detail.appendChild(tpl.content.cloneNode(true));
+
+        const inner = document.createElement('div');
+        inner.className = 'pillar-clone__inner';
+        inner.appendChild(cardCopy);
+        clone.appendChild(inner);
+        clone.appendChild(detail);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'pillar-clone__close';
+        closeBtn.setAttribute('aria-label', 'close');
+        closeBtn.innerHTML = '×';
+        closeBtn.addEventListener('click', close);
+        clone.appendChild(closeBtn);
+
+        stage.appendChild(clone);
+        stage.classList.add('is-active');
+        stage.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('pillar-locked');
+
+        // Force layout, then transition to the open rect.
+        // Constrain to viewport with a small inset so the card "lifts".
+        // eslint-disable-next-line no-unused-expressions
+        clone.getBoundingClientRect();
+
+        const inset = Math.min(48, window.innerWidth * 0.04);
+        const w = window.innerWidth - inset * 2;
+        const h = window.innerHeight - inset * 2;
+        clone.style.transform = 'translate(' + inset + 'px,' + inset + 'px)';
+        clone.style.width = w + 'px';
+        clone.style.height = h + 'px';
+        // Mark open one frame later so the transition fires.
+        requestAnimationFrame(() => {
+          stage.classList.add('is-open');
+        });
+
+        // Hide the source card during open so the clone alone reads.
+        card.style.visibility = 'hidden';
+      }
+
+      function close() {
+        if (!openCard || !clone) return;
+        const card = openCard;
+        const rect = card.getBoundingClientRect();
+
+        stage.classList.remove('is-open');
+        // Wait one frame so detail starts fading before the size transition.
+        requestAnimationFrame(() => {
+          clone.style.transform = 'translate(' + rect.left + 'px,' + rect.top + 'px)';
+          clone.style.width = rect.width + 'px';
+          clone.style.height = rect.height + 'px';
+        });
+
+        const onEnd = (e) => {
+          if (e && e.propertyName && !['transform','width','height'].includes(e.propertyName)) return;
+          clone.removeEventListener('transitionend', onEnd);
+          clone.remove();
+          clone = null;
+          stage.classList.remove('is-active');
+          stage.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('pillar-locked');
+          card.style.visibility = '';
+          openCard = null;
+        };
+        clone.addEventListener('transitionend', onEnd);
+        // Safety timeout in case transitionend doesn't fire (reduced-motion etc).
+        setTimeout(() => onEnd({}), reduceMotion ? 280 : 700);
+      }
+
+      // Wire up clicks.
+      cards.forEach((c) => c.addEventListener('click', () => open(c)));
+      stage.addEventListener('click', (e) => {
+        if (e.target === stage || (e.target instanceof Element && e.target.dataset.pillarClose !== undefined)) close();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openCard) close();
+      });
+
+      // If the viewport resizes while open, follow it.
+      window.addEventListener('resize', () => {
+        if (!clone || !openCard) return;
+        const inset = Math.min(48, window.innerWidth * 0.04);
+        const w = window.innerWidth - inset * 2;
+        const h = window.innerHeight - inset * 2;
+        clone.style.transform = 'translate(' + inset + 'px,' + inset + 'px)';
+        clone.style.width = w + 'px';
+        clone.style.height = h + 'px';
+      });
+    })();
+  </script>
+
+  <script src="waitlist.js"></script>
+  <script>
+    function paint() {
+      const c = window.InsaneWaitlist.getCount();
+      document.getElementById('counter-nav').textContent = c.toLocaleString();
+      document.getElementById('counter-big').textContent = c.toLocaleString();
+      document.getElementById('counter-spots').textContent = window.InsaneWaitlist.CAP_FOUNDING;
+    }
+    paint();
+    window.addEventListener('insane:waitlist', paint);
+    window.InsaneWaitlist.startDrift();
+  </script>
+</body>
+</html>
